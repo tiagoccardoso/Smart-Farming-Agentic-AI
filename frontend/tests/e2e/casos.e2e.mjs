@@ -1,6 +1,7 @@
 // E2E dos casos agronômicos: app compilado (next start) + Supabase falso.
 import { createRequire } from "node:module";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
@@ -8,8 +9,8 @@ const APP = "http://127.0.0.1:3100";
 const FAKE = "http://127.0.0.1:54321";
 const CASE_SOJA = "aaaaaaaa-0000-4000-8000-000000000001";
 const CASE_MILHO = "aaaaaaaa-0000-4000-8000-000000000002";
-const ASSETS = new URL("./assets/", import.meta.url).pathname;
-const SHOTS = new URL("./shots/", import.meta.url).pathname;
+const ASSETS = fileURLToPath(new URL("./assets/", import.meta.url));
+const SHOTS = fileURLToPath(new URL("./shots/", import.meta.url));
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const results = [];
