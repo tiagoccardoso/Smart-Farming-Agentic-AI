@@ -1,4 +1,6 @@
 import "./globals.css";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/newsreader";
 import type { Metadata } from "next";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -16,14 +18,14 @@ function getPublicSiteUrl() {
 }
 
 const siteUrl = getPublicSiteUrl();
-const siteName = "Plantasã";
-const siteTitle = "Plantasã | Consultoria agrícola com IA";
+const siteName = "PlantaSa";
+const siteTitle = "PlantaSa | Orientação para a saúde vegetal";
 const siteDescription =
-  "Plantasã oferece consultoria agrícola com inteligência artificial, revisão humana especializada e orientação para agricultura orgânica, manejo de culturas, pragas e doenças.";
+  "Envie fotos e sintomas para receber uma avaliação inicial por IA, acompanhar seu caso e solicitar consultoria agronômica quando necessário.";
 const socialImagePath = "/images/plantasa-social-preview.png";
 const socialImageUrl = new URL(socialImagePath, siteUrl).toString();
 const socialImageAlt =
-  "Logo correta da Plantasã e chamada da consultoria agrícola com IA e revisão humana.";
+  "Folha de soja em um campo ao amanhecer, em imagem editorial de apoio do PlantaSa.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -50,8 +52,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: socialImageUrl,
-        width: 1200,
-        height: 630,
+        width: 1734,
+        height: 907,
         alt: socialImageAlt,
         type: "image/png",
       },
@@ -74,8 +76,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body>
+        <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
         <Navbar />
-        <main className="min-h-screen">{children}</main>
+        <main id="conteudo" className="min-h-screen">{children}</main>
         <Footer />
       </body>
     </html>

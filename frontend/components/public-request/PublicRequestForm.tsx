@@ -49,7 +49,7 @@ const ENDPOINTS: Record<PublicRequestOrigin, string> = {
 /** Apenas o cabecalho da pagina muda conforme o ponto de entrada. */
 const HEADERS: Record<PublicRequestOrigin, { eyebrow: string; title: string; subtitle: string; backLink?: { href: string; label: string } }> = {
   contact: {
-    eyebrow: "Contato oficial Plantasã",
+    eyebrow: "Atendimento PlantaSa",
     title: "Fale com a especialista",
     subtitle:
       "Conte o que você precisa: consultoria, visita técnica, revisão de caso agrícola ou transição para produção orgânica. Se preferir, anexe fotos ou grave um áudio."

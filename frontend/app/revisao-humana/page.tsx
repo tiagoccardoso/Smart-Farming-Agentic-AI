@@ -326,16 +326,16 @@ function RevisaoHumanaContent() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-14">
-      <div className="rounded-[2rem] bg-gradient-to-br from-leaf-900 via-leaf-800 to-emerald-700 p-5 text-white shadow-soft sm:p-8 md:p-10">
+      <div className="rounded-2xl border border-paper-300 bg-paper-50 p-5 shadow-soft sm:p-8 md:p-10">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-leaf-100 sm:tracking-[0.3em]">Revisão Humana</p>
-            <h1 className="mt-3 text-2xl font-black sm:text-3xl md:text-5xl">Pareceres do agrônomo</h1>
-            <p className="mt-4 max-w-3xl text-sm leading-6 text-leaf-50 md:text-base">Acompanhe o status de cada caso enviado para revisão e leia o parecer profissional assim que ele for concluído. Para solicitar um novo parecer, use “Localizar caso” ou “Enviar caso”.</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-moss-700 sm:text-sm">Revisão profissional especializada</p>
+            <h1 className="mt-3 font-display text-3xl leading-tight text-moss-900 sm:text-4xl md:text-5xl">Pareceres da especialista</h1>
+            <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-700 md:text-base">Acompanhe o status de cada caso enviado para revisão e leia o parecer profissional assim que ele for concluído. Para solicitar um novo parecer, use “Localizar caso” ou “Enviar caso”.</p>
           </div>
           <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-2 md:flex md:flex-wrap">
-            <button type="button" onClick={() => setShowLocator(true)} className="rounded-full bg-white px-5 py-3 text-sm font-black text-leaf-800 shadow-soft hover:bg-leaf-50">Localizar caso</button>
-            <Link href="/enviar-caso" className="rounded-full border border-white/40 px-5 py-3 text-center text-sm font-black text-white hover:bg-white/10">Enviar caso</Link>
+            <button type="button" onClick={() => setShowLocator(true)} className="ps-button ps-button-primary">Localizar caso</button>
+            <Link href="/enviar-caso" className="ps-button ps-button-secondary">Enviar caso</Link>
           </div>
         </div>
       </div>
@@ -348,15 +348,15 @@ function RevisaoHumanaContent() {
       )}
 
       {!loading && firstUnseen && (
-        <div role="status" className="mt-6 flex flex-col gap-3 rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div role="status" className="mt-6 flex flex-col gap-3 rounded-2xl border-2 border-moss-300 bg-moss-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-3">
-            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-600 text-lg font-black text-white">✓</span>
+            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-moss-800 text-lg font-black text-white">✓</span>
             <div>
-              <p className="font-black text-emerald-950">{counts.unseen === 1 ? "Você recebeu um novo parecer do agrônomo" : `Você recebeu ${counts.unseen} novos pareceres do agrônomo`}</p>
-              <p className="text-sm text-emerald-900">{counts.unseen === 1 ? `${firstUnseen.caseItem.crop} · concluído em ${formatDateTime(firstUnseen.caseItem.latestHumanReview?.reviewed_at)}` : "Os casos com parecer novo aparecem primeiro na lista."}</p>
+              <p className="font-bold text-moss-900">{counts.unseen === 1 ? "Você recebeu um novo parecer da especialista" : `Você recebeu ${counts.unseen} novos pareceres da especialista`}</p>
+              <p className="text-sm text-moss-800">{counts.unseen === 1 ? `${firstUnseen.caseItem.crop} · concluído em ${formatDateTime(firstUnseen.caseItem.latestHumanReview?.reviewed_at)}` : "Os casos com parecer novo aparecem primeiro na lista."}</p>
             </div>
           </div>
-          <button type="button" onClick={() => openCase(firstUnseen.caseItem.id)} className="rounded-full bg-emerald-700 px-5 py-3 text-sm font-black text-white hover:bg-emerald-800">Ler parecer</button>
+          <button type="button" onClick={() => openCase(firstUnseen.caseItem.id)} className="ps-button ps-button-primary w-full sm:w-auto">Ler parecer</button>
         </div>
       )}
 
@@ -368,14 +368,14 @@ function RevisaoHumanaContent() {
       </div>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)]">
-        <div className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft md:p-6">
+        <div className="rounded-2xl border border-paper-300 bg-white p-5 shadow-soft md:p-6">
           <SectionTitle title="Seus casos em revisão" subtitle="Selecione um caso para ver o status e o parecer do agrônomo." />
           <label className="sr-only" htmlFor="busca-revisao">Buscar casos</label>
-          <input id="busca-revisao" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por cultura, propriedade, resumo ou ID" className="w-full rounded-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-leaf-300" />
+          <input id="busca-revisao" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por cultura, propriedade, resumo ou ID" className="min-h-12 w-full rounded-xl border border-paper-300 bg-paper-50 px-4 py-3 text-base outline-none focus:border-moss-600 focus:bg-white focus:ring-4 focus:ring-moss-100 sm:text-sm" />
           <div className="mt-5 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0" role="group" aria-label="Filtrar por status">
             {visibleFilters.map((key) => (
-              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${filter === key ? "bg-leaf-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
-                {filterLabels[key]} <span className={filter === key ? "text-leaf-100" : "text-slate-500"}>({counts[key]})</span>
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={`min-h-10 shrink-0 rounded-lg border px-4 py-2 text-xs font-bold transition-colors ${filter === key ? "border-moss-800 bg-moss-800 text-white" : "border-paper-300 bg-paper-50 text-moss-900 hover:bg-paper-100"}`}>
+                {filterLabels[key]} <span className={filter === key ? "text-paper-100" : "text-slate-600"}>({counts[key]})</span>
               </button>
             ))}
           </div>
@@ -401,7 +401,7 @@ function RevisaoHumanaContent() {
               const selected = selectedCaseId === caseItem.id;
               const completed = stage === "completed";
               return (
-                <article key={caseItem.id} onClick={() => openCase(caseItem.id)} className={`cursor-pointer rounded-3xl border p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-leaf-200 ${selected ? "border-leaf-400 bg-leaf-50 ring-2 ring-leaf-200" : completed ? "border-emerald-200 bg-white" : "border-slate-100 bg-white"} ${completed ? "border-l-8 border-l-emerald-500" : ""}`}>
+                <article key={caseItem.id} onClick={() => openCase(caseItem.id)} className={`cursor-pointer rounded-2xl border p-5 shadow-soft transition-colors hover:border-moss-400 ${selected ? "border-moss-500 bg-moss-50 ring-2 ring-moss-200" : completed ? "border-moss-200 bg-white" : "border-paper-300 bg-white"} ${completed ? "border-l-4 border-l-moss-600" : ""}`}>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={info.tone} label={info.label} />
                     {isNew && <span className="inline-flex rounded-full bg-gold-300 px-3 py-1 text-xs font-black text-gold-900">Novo parecer</span>}
@@ -511,7 +511,7 @@ function RevisaoHumanaContent() {
               <SectionTitle title="Casos analisados pela IA" subtitle="Escolha um caso já analisado para ver a análise, continuar a conversa ou solicitar o parecer agronômico." />
               <button type="button" onClick={() => setShowLocator(false)} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-black">Fechar</button>
             </div>
-            {aiCases.length === 0 && <p className="mt-5 rounded-3xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-600">Nenhum caso analisado pela IA ainda. <Link href="/enviar-caso" className="font-black text-leaf-700 underline">Enviar caso</Link></p>}
+            {aiCases.length === 0 && <p className="mt-5 rounded-3xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-600">Nenhum caso analisado pela IA ainda. <Link href="/enviar-caso?destino=consultoria-ia" className="font-black text-leaf-700 underline">Enviar caso</Link></p>}
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {aiCases.map((caseItem) => {
                 const stage = getClientReviewStage(caseItem);

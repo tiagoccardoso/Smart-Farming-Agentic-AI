@@ -141,24 +141,35 @@ function LoginContent() {
   }
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-14 md:py-20 xl:grid-cols-[0.95fr_1.05fr] xl:items-center">
-      <div className="rounded-3xl bg-hero-gradient p-5 shadow-soft sm:p-6 md:p-10">
-        <SectionTitle
-          title="Entre na sua conta"
-          subtitle="Acompanhe seus casos, converse com a IA e consulte os pareceres do especialista."
-        />
+    <section className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch lg:py-16">
+      <div className="flex flex-col justify-between rounded-2xl border border-paper-300 bg-paper-50 p-5 sm:p-7 lg:p-10">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-moss-700">Caderno de campo digital</p>
+          <SectionTitle
+            title="Entre na sua conta"
+            subtitle="Acompanhe seus casos, converse com a IA e consulte os pareceres do especialista."
+          />
+        </div>
+        <ol className="mt-8 grid gap-3 border-t border-paper-300 pt-5 text-sm text-slate-700 sm:grid-cols-3 lg:grid-cols-1">
+          <li><span className="mr-2 font-bold text-clay-700">01</span> Suas observações em um só lugar</li>
+          <li><span className="mr-2 font-bold text-clay-700">02</span> Histórico por caso</li>
+          <li><span className="mr-2 font-bold text-clay-700">03</span> Próximos passos acompanháveis</li>
+        </ol>
       </div>
 
       <form
         ref={formRef}
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-leaf-100 bg-white p-5 shadow-soft sm:p-6 md:p-8"
+        className="rounded-2xl border border-paper-300 bg-white p-5 shadow-soft sm:p-7 lg:p-10"
       >
+        <h2 className="font-display text-2xl text-moss-900">Acessar</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-600">Use o e-mail e a senha cadastrados no PlantaSa.</p>
         <div className="space-y-5">
           <InputField
             label="E-mail"
             name="email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(value) => setEmail(value)}
             required
@@ -167,6 +178,8 @@ function LoginContent() {
             label="Senha"
             name="password"
             type="password"
+            autoComplete="current-password"
+            revealable
             value={password}
             onChange={(value) => setPassword(value)}
             required
@@ -174,12 +187,12 @@ function LoginContent() {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-sm leading-6 text-red-900">
             {error}
           </div>
         )}
         {recoveryMessage && (
-          <div className="mt-5 rounded-2xl border border-leaf-200 bg-leaf-50 p-4 text-sm text-leaf-800">
+          <div role="status" aria-live="polite" className="mt-5 rounded-xl border border-moss-200 bg-moss-50 p-4 text-sm leading-6 text-moss-900">
             {recoveryMessage}
           </div>
         )}
@@ -187,7 +200,7 @@ function LoginContent() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-6 w-full rounded-full bg-leaf-600 px-5 py-3 text-sm font-semibold text-white shadow-soft hover:bg-leaf-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="ps-button ps-button-primary mt-6 w-full disabled:cursor-wait disabled:opacity-60"
         >
           {loading ? "Entrando..." : "Entrar"}
         </button>
@@ -198,14 +211,14 @@ function LoginContent() {
             onClick={handlePasswordRecovery}
             disabled={recoveringPassword || !email}
             aria-describedby={!email ? RECOVERY_HINT_ID : undefined}
-            className="font-semibold text-leaf-700 hover:text-leaf-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 font-semibold text-moss-800 underline decoration-paper-400 underline-offset-4 hover:text-clay-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {recoveringPassword
               ? "Enviando recuperação..."
               : "Esqueci minha senha"}
           </button>
           {!email && (
-            <p id={RECOVERY_HINT_ID} className="-mt-2 text-xs text-slate-500">
+            <p id={RECOVERY_HINT_ID} className="-mt-2 text-xs leading-5 text-slate-600">
               {RECOVERY_MESSAGES.missingEmail}
             </p>
           )}
@@ -213,7 +226,7 @@ function LoginContent() {
             Ainda não tem conta?{" "}
             <Link
               href="/register"
-              className="font-semibold text-leaf-700 hover:text-leaf-800"
+              className="font-bold text-moss-800 underline decoration-paper-400 underline-offset-4 hover:text-clay-800"
             >
               Criar conta
             </Link>

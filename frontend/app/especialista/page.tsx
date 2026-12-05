@@ -15,54 +15,77 @@ export default async function EspecialistaPage() {
   const competencies = asList(content.competencies);
 
   return (
-    <div className="bg-[#F6F1E8] px-4 py-8 sm:px-6 md:py-14">
-      <div className="mx-auto max-w-6xl">
-        <section className="grid gap-8 rounded-[2rem] border border-[#123F2A]/15 bg-gradient-to-br from-white via-[#F8FCF7] to-[#EEF6ED] p-5 shadow-soft sm:p-7 md:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div className="mx-auto w-full max-w-sm">
+    <div className="bg-paper-100 px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
+      <div className="mx-auto max-w-7xl space-y-8">
+        <section className="grid gap-7 rounded-2xl border border-paper-300 bg-paper-50 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.62fr)] lg:items-center lg:gap-12 lg:p-12">
+          <div className="min-w-0">
+            <p className="inline-flex min-h-9 items-center rounded-full border border-moss-500 px-3 text-xs font-bold uppercase tracking-[0.1em] text-moss-900">
+              Revisão profissional especializada
+            </p>
+            <h1 className="mt-5 font-display text-4xl leading-[1.05] text-moss-900 sm:text-5xl">{page.title || "Consultoria agronômica especializada"}</h1>
+            <p className="mt-4 text-xl leading-7 text-clay-800">{page.subtitle}</p>
+            {content.professionalTitle ? <p className="mt-4 text-base font-semibold leading-7 text-moss-900">{content.professionalTitle}</p> : null}
+            {content.summary ? <p className="mt-4 max-w-[68ch] text-base leading-7 text-slate-700">{content.summary}</p> : null}
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href="/enviar-caso" className="ps-button ps-button-primary">Enviar um caso para revisão</Link>
+              <Link href="/contact" className="ps-button ps-button-secondary">Falar pelo formulário</Link>
+            </div>
+            <p className="mt-5 max-w-[68ch] border-t border-paper-300 pt-4 text-sm leading-6 text-slate-700">
+              A revisão humana é uma etapa profissional própria. Ela não se confunde com a leitura preliminar gerada por IA.
+            </p>
+          </div>
+
+          <div className="mx-auto w-full max-w-sm lg:mx-0 lg:justify-self-end">
             {page.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={page.image_url} alt={`Foto profissional de ${page.title ?? "especialista"}`} className="aspect-[4/5] w-full rounded-[2rem] border border-white bg-white object-cover shadow-soft" />
+              // eslint-disable-next-line @next/next/no-img-element -- imagem profissional é administrada pelo painel.
+              <img src={page.image_url} alt={`Foto profissional de ${page.title ?? "especialista agronômica"}`} className="aspect-[4/5] w-full rounded-xl border border-paper-300 bg-paper-100 object-cover" />
             ) : (
-              <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-[2rem] border border-[#123F2A]/10 bg-white text-center shadow-soft">
-                <span className="text-6xl">👩‍🌾</span>
-                <p className="mt-4 px-8 text-sm font-semibold text-[#123F2A]">Foto profissional da especialista</p>
+              <div className="flex aspect-[4/5] w-full flex-col justify-end rounded-xl border border-paper-300 bg-paper-100 p-5 sm:p-6">
+                <span className="font-display text-7xl text-moss-500" aria-hidden="true">Pl.</span>
+                <p className="mt-3 border-t border-paper-300 pt-3 text-sm font-semibold text-moss-900">Foto profissional não cadastrada</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">As informações de formação e experiência estão disponíveis ao lado.</p>
               </div>
             )}
           </div>
+        </section>
+
+        <section className="grid gap-4 md:grid-cols-2" aria-label="Formação e competências">
+          <article className="rounded-2xl border border-paper-300 bg-white p-5 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-clay-700">Trajetória</p>
+            <h2 className="mt-2 font-display text-2xl text-moss-900">Formação acadêmica</h2>
+            <ul className="mt-4 divide-y divide-paper-200 text-sm leading-6 text-slate-700">
+              {education.map((item) => <li key={item} className="py-3 first:pt-0 last:pb-0">{item}</li>)}
+            </ul>
+          </article>
+          <article className="rounded-2xl border border-paper-300 bg-white p-5 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-clay-700">Áreas de atuação</p>
+            <h2 className="mt-2 font-display text-2xl text-moss-900">Competências</h2>
+            <ul className="mt-4 grid gap-x-5 gap-y-2 text-sm leading-6 text-slate-700 sm:grid-cols-2">
+              {competencies.map((item) => <li key={item} className="border-t border-paper-200 pt-2">{item}</li>)}
+            </ul>
+          </article>
+        </section>
+
+        <section className="rounded-2xl border border-paper-300 bg-paper-50 p-5 sm:p-7" aria-labelledby="experience-title">
+          <p className="text-xs font-bold uppercase tracking-[0.1em] text-clay-700">Experiência aplicada</p>
+          <h2 id="experience-title" className="mt-2 font-display text-2xl text-moss-900">Atuação no campo e na pesquisa</h2>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {experiences.map((item, index) => (
+              <li key={item} className="flex gap-3 border-t border-paper-300 pt-3 text-sm leading-6 text-slate-700">
+                <span aria-hidden="true" className="font-bold text-clay-700">{String(index + 1).padStart(2, "0")}</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="grid gap-4 rounded-2xl bg-moss-900 p-5 text-paper-50 sm:p-8 md:grid-cols-[1fr_auto] md:items-center" aria-labelledby="specialist-next-step">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2E7D32]">Revisão humana especializada</p>
-            <h1 className="mt-3 text-3xl font-bold text-[#123F2A] sm:text-4xl md:text-5xl">{page.title}</h1>
-            <p className="mt-3 text-xl font-semibold text-[#A97142]">{page.subtitle}</p>
-            <p className="mt-4 text-lg text-[#123F2A]/85">{content.professionalTitle}</p>
-            <p className="mt-5 max-w-4xl leading-7 text-slate-700">{content.summary}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-paper-100">Próximo passo</p>
+            <h2 id="specialist-next-step" className="mt-2 font-display text-3xl leading-tight">Conte o que está acontecendo na sua lavoura.</h2>
+            {content.ctaFinal ? <p className="mt-2 max-w-[70ch] text-sm leading-6 text-paper-100">{content.ctaFinal}</p> : null}
           </div>
-        </section>
-
-        <section className="mt-10 grid gap-6 md:grid-cols-2">
-          <article className="rounded-3xl border border-[#123F2A]/10 bg-white p-5 shadow-soft sm:p-7">
-            <h2 className="text-xl font-bold text-[#123F2A] sm:text-2xl">Formação acadêmica</h2>
-            <ul className="mt-4 space-y-3 text-slate-700">{education.map((item) => <li key={item}>• {item}</li>)}</ul>
-          </article>
-          <article className="rounded-3xl border border-[#123F2A]/10 bg-white p-5 shadow-soft sm:p-7">
-            <h2 className="text-xl font-bold text-[#123F2A] sm:text-2xl">Competências</h2>
-            <ul className="mt-4 grid gap-2 text-slate-700">{competencies.map((item) => <li key={item}>• {item}</li>)}</ul>
-          </article>
-        </section>
-
-        <section className="mt-6 rounded-3xl border border-[#123F2A]/10 bg-white p-5 shadow-soft sm:p-7">
-          <h2 className="text-xl font-bold text-[#123F2A] sm:text-2xl">Experiências relevantes</h2>
-          <ul className="mt-4 grid gap-3 text-slate-700">{experiences.map((item) => <li key={item}>• {item}</li>)}</ul>
-        </section>
-
-        <section className="mt-6 rounded-3xl border border-[#2E7D32]/20 bg-[#123F2A] p-5 text-white shadow-soft sm:p-7">
-          <h2 className="text-2xl font-bold">Atuação na Plantasã</h2>
-          <p className="mt-4 leading-7 text-white/85">{content.platformText}</p>
-          <p className="mt-3 leading-7 text-white/85">{content.ctaFinal}</p>
-          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
-            <Link href="/enviar-caso" className="rounded-full bg-[#A7C957] px-6 py-3 text-sm font-semibold text-[#123F2A]">Enviar meu caso para revisão</Link>
-            <Link href="/contact" className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold">Falar pelo formulário de contato</Link>
-            <Link href="/agricultura-organica" className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold">Conhecer consultoria em agricultura orgânica</Link>
-          </div>
+          <Link href="/enviar-caso" className="ps-button w-full border border-paper-100 bg-paper-100 text-moss-900 hover:bg-white md:w-auto">Enviar meu caso</Link>
         </section>
       </div>
     </div>
