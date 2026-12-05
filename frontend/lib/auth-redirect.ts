@@ -7,7 +7,7 @@ export function resolvePostAuthRedirect(rawNextPath: string | null | undefined) 
     const baseUrl = typeof window === "undefined" ? "http://localhost" : window.location.origin;
     const parsedUrl = new URL(rawNextPath, baseUrl);
     if (parsedUrl.origin !== baseUrl) return DEFAULT_POST_AUTH_PATH;
-    const allowed = ["/doencas", "/consultoria-ia", "/revisao-humana"];
+    const allowed = ["/doencas", "/consultoria-ia", "/revisao-humana", "/enviar-caso"];
     if (!allowed.some((path) => parsedUrl.pathname === path || parsedUrl.pathname.startsWith(`${path}/`))) return DEFAULT_POST_AUTH_PATH;
     return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
   } catch {

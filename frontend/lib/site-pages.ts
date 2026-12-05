@@ -23,7 +23,7 @@ export const especialistaFallback: SitePage = {
     education: ["Engenharia Agronômica / Agronomia — UTFPR (Pato Branco, PR)", "Mestrado em Agronomia / Produção Vegetal — UTFPR (Pato Branco, PR)", "Doutorado em Agronomia / Produção Vegetal — UTFPR (Pato Branco, PR)"],
     experiences: ["Pesquisa de doutorado com melhoramento genético de tomate e estudos com porta-enxertos alternativos para controle de Meloidogyne javanica.", "Desenvolvimento e execução de experimentos de campo com tomateiro, produtividade, qualidade e adaptação a sistemas orgânicos.", "Vivência em produção sustentável e inovação agrícola em estágio curricular na Embrapa Agrobiologia.", "Experiência com substratos orgânicos, iniciativas agroecológicas e implantação/acompanhamento de hortas orgânicas em escolas e comunidades."],
     competencies: ["Agricultura orgânica e agroecologia", "Olericultura e produção de hortaliças", "Manejo da cultura do tomateiro", "Fitossanidade de hortaliças", "Manejo integrado de pragas e doenças", "Produção de mudas e tratos culturais", "Manejo de solo e sistemas sustentáveis", "Avaliação agronômica e relatórios técnicos"],
-    platformText: "Na Plantasã, a especialista revisa casos enviados por produtores, valida diagnósticos e recomendações, apoia decisões de manejo e orienta produtores interessados em produção orgânica.",
+    platformText: "No PlantaSa, a especialista revisa casos enviados por produtores, valida diagnósticos e recomendações, apoia decisões de manejo e orienta produtores interessados em produção orgânica.",
     ctaFinal: "Envie seu caso ou fale pelo formulário oficial para receber orientação adequada ao seu contexto produtivo.",
   },
 };
@@ -46,17 +46,17 @@ export const agriculturaOrganicaFallback: SitePage = {
 export const sitePageFallbacks: Record<string, SitePage> = {
   home: {
     slug: "home",
-    title: "Consultoria agrícola inteligente para produção orgânica e decisões no campo",
+    title: "Entenda melhor o que pode estar acontecendo com sua planta.",
     subtitle:
-      "Una inteligência artificial, conhecimento agronômico e revisão humana especializada para diagnosticar problemas, planejar manejos e apoiar a conversão da sua propriedade para agricultura orgânica.",
+      "Envie fotos e descreva os sintomas. O PlantaSa organiza uma avaliação inicial por IA e ajuda você a encontrar os próximos passos.",
     image_url: "",
     content: {
       heroText:
-        "A Plantasã ajuda produtores a organizarem informações da lavoura, enviarem fotos, receberem uma triagem inicial por IA e, quando necessário, contarem com revisão técnica humana conduzida por especialista em produção vegetal, olericultura e agricultura orgânica.",
-      primaryButtonText: "Conhecer consultoria orgânica",
-      primaryButtonUrl: "/agricultura-organica",
-      secondaryButtonText: "Iniciar consultoria com IA",
-      secondaryButtonUrl: "/consultoria-ia",
+        "A avaliação é preliminar. Ela não substitui o olhar de um profissional habilitado quando o caso precisa de confirmação técnica.",
+      primaryButtonText: "Começar análise",
+      primaryButtonUrl: "/enviar-caso",
+      secondaryButtonText: "Conhecer a consultoria",
+      secondaryButtonUrl: "/especialista",
       organicSectionTitle:
         "Pensando em converter sua propriedade para produção orgânica?",
       organicSectionText:

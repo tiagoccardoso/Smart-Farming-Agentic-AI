@@ -281,24 +281,24 @@ function ConsultoriaIAContent() {
     }
   }
 
-  const selectClass = "min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm";
+  const selectClass = "min-h-11 w-full rounded-xl border border-paper-300 bg-paper-50 px-3 text-sm text-slate-900 focus:border-moss-600 focus:ring-4 focus:ring-moss-100";
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,#dcfce7_0,transparent_32%),linear-gradient(180deg,#f8fafc_0%,#eef7ef_100%)] px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
+    <main className="min-h-screen bg-paper-100 px-3 py-5 text-moss-900 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-[1100px] space-y-5">
-        <header className="overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-leaf-900 via-leaf-800 to-emerald-700 p-5 text-white shadow-soft sm:p-7">
+        <header className="overflow-hidden rounded-2xl border border-paper-300 bg-paper-50 p-5 shadow-soft sm:p-7">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div className="mb-3 flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-leaf-100 ring-1 ring-white/10">Meus casos</span>
-                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-leaf-800">{plan.label}</span>
+                <span className="rounded-full border border-moss-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-moss-900">Meus casos</span>
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-moss-900 ring-1 ring-paper-300">{plan.label}</span>
               </div>
-              <h1 className="text-2xl font-black tracking-tight sm:text-4xl">Consultoria Agronômica Inteligente</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-leaf-50 sm:text-base">Acompanhe cada caso, converse com a IA e envie novas fotos e áudios.</p>
+              <h1 className="font-display text-3xl leading-tight text-moss-900 sm:text-4xl">Acompanhamento dos casos</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700 sm:text-base">Retome uma conversa, registre novas observações ou solicite revisão profissional quando necessário.</p>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-              <Link href="/enviar-caso?destino=consultoria-ia" className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 text-sm font-black text-leaf-800 shadow-soft hover:bg-leaf-50">Novo caso</Link>
-              <button type="button" onClick={() => void loadCases()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/40 px-5 text-sm font-black text-white hover:bg-white/10">
+              <Link href="/enviar-caso?destino=consultoria-ia" className="ps-button ps-button-primary">Novo caso</Link>
+              <button type="button" onClick={() => void loadCases()} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-paper-300 bg-white px-4 text-sm font-bold text-moss-900 hover:bg-paper-100">
                 <IconRetry className="h-4 w-4" /> Atualizar
               </button>
             </div>
@@ -310,25 +310,25 @@ function ConsultoriaIAContent() {
               ["Com especialista", String(stats.review)],
               ["Risco alto", String(stats.high)],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-white/10 px-3 py-2.5 ring-1 ring-white/10">
-                <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-leaf-100">{label}</dt>
-                <dd className="mt-0.5 text-xl font-black">{value}</dd>
+              <div key={label} className="rounded-xl border border-paper-300 bg-white px-3 py-2.5">
+                <dt className="text-[0.68rem] font-bold uppercase tracking-wide text-slate-600">{label}</dt>
+                <dd className="mt-0.5 font-display text-2xl text-moss-900">{value}</dd>
               </div>
             ))}
           </dl>
         </header>
 
         {toast ? (
-          <div role="status" className={`sticky top-2 z-30 rounded-2xl border p-3.5 text-sm font-semibold shadow-sm ${toast.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-800"}`}>
+          <div role="status" className={`sticky top-20 z-30 rounded-xl border p-3.5 text-sm font-semibold shadow-sm ${toast.type === "success" ? "border-moss-300 bg-moss-50 text-moss-900" : "border-red-300 bg-red-50 text-red-900"}`}>
             {toast.message}
           </div>
         ) : null}
 
-        <section className="rounded-[1.5rem] border border-white/80 bg-white/90 p-3 shadow-soft sm:p-4" aria-label="Busca e filtros">
+        <section className="rounded-2xl border border-paper-300 bg-white p-3 shadow-soft sm:p-4" aria-label="Busca e filtros">
           <div className="flex gap-2">
             <label className="sr-only" htmlFor="case-search">Buscar casos</label>
-            <input id="case-search" value={filters.q} onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))} placeholder="Buscar por cultura, propriedade, cidade ou sintoma" className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 text-base outline-none focus:border-leaf-400 sm:text-sm" />
-            <button type="button" aria-expanded={showFilters} onClick={() => setShowFilters((value) => !value)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700">
+            <input id="case-search" value={filters.q} onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))} placeholder="Buscar por cultura, propriedade, cidade ou sintoma" className="min-h-11 min-w-0 flex-1 rounded-xl border border-paper-300 bg-paper-50 px-3.5 text-base text-slate-900 outline-none focus:border-moss-600 focus:bg-white focus:ring-4 focus:ring-moss-100 sm:text-sm" />
+            <button type="button" aria-expanded={showFilters} onClick={() => setShowFilters((value) => !value)} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-paper-300 bg-white px-3 text-sm font-bold text-moss-900 hover:bg-paper-50">
               Filtros{activeFilterCount ? ` (${activeFilterCount})` : ""}
               <IconChevron className={`h-4 w-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
             </button>
@@ -340,8 +340,8 @@ function ConsultoriaIAContent() {
               <select aria-label="Risco" value={filters.risk} onChange={(e) => setFilters((c) => ({ ...c, risk: e.target.value }))} className={selectClass}><option value="">Risco</option>{Object.entries(riskLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
               <select aria-label="Propriedade" value={filters.farm} onChange={(e) => setFilters((c) => ({ ...c, farm: e.target.value }))} className={selectClass}><option value="">Propriedade</option>{farms.map((farm) => <option key={farm}>{farm}</option>)}</select>
               <select aria-label="Período" value={filters.period} onChange={(e) => setFilters((c) => ({ ...c, period: e.target.value }))} className={selectClass}><option value="">Período</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
-              <label className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700"><input type="checkbox" className="h-4 w-4" checked={filters.humanOnly} onChange={(e) => setFilters((c) => ({ ...c, humanOnly: e.target.checked }))} /> Com especialista</label>
-              {activeFilterCount ? <button type="button" onClick={() => setFilters((current) => ({ ...EMPTY_FILTERS, q: current.q }))} className="col-span-2 min-h-11 rounded-xl text-sm font-bold text-leaf-700 lg:col-span-6">Limpar filtros</button> : null}
+              <label className="flex min-h-11 items-center gap-2 rounded-xl border border-paper-300 px-3 text-sm font-semibold text-slate-700"><input type="checkbox" className="h-4 w-4 accent-moss-800" checked={filters.humanOnly} onChange={(e) => setFilters((c) => ({ ...c, humanOnly: e.target.checked }))} /> Com especialista</label>
+              {activeFilterCount ? <button type="button" onClick={() => setFilters((current) => ({ ...EMPTY_FILTERS, q: current.q }))} className="col-span-2 min-h-11 rounded-xl text-sm font-bold text-moss-800 underline decoration-paper-400 underline-offset-4 lg:col-span-6">Limpar filtros</button> : null}
             </div>
           ) : null}
         </section>
@@ -360,11 +360,11 @@ function ConsultoriaIAContent() {
 
         <ul className="space-y-3 [overflow-anchor:none]" aria-label="Casos agronômicos">
           {loadingList && !cases.length
-            ? [0, 1, 2].map((key) => <li key={key} className="h-32 animate-pulse rounded-[1.5rem] bg-white shadow-soft" />)
+            ? [0, 1, 2].map((key) => <li key={key} className="h-32 rounded-2xl border border-paper-300 bg-paper-50 shadow-soft" aria-hidden="true" />)
             : null}
           {!loadingList && !listError && !filteredCases.length ? (
-            <li className="rounded-[1.5rem] border border-dashed border-slate-300 bg-white/80 p-8 text-center">
-              <p className="text-lg font-bold text-slate-900">{cases.length ? "Nenhum caso encontrado" : "Você ainda não tem casos"}</p>
+            <li className="rounded-2xl border border-dashed border-paper-400 bg-paper-50 p-8 text-center">
+              <p className="font-display text-2xl text-moss-900">{cases.length ? "Nenhum caso encontrado" : "Você ainda não tem casos"}</p>
               <p className="mt-1 text-sm text-slate-500">{cases.length ? "Ajuste a busca ou os filtros." : "Crie um caso para receber a análise da IA."}</p>
             </li>
           ) : null}
@@ -372,10 +372,10 @@ function ConsultoriaIAContent() {
             const expanded = expandedId === item.id;
             const panelId = `case-panel-${item.id}`;
             return (
-              <li key={item.id} className={`rounded-[1.5rem] border bg-white shadow-soft transition-colors ${expanded ? "border-leaf-400 ring-4 ring-leaf-100" : "border-slate-100"}`} data-testid="case-card" data-case-id={item.id} data-expanded={expanded}>
+              <li key={item.id} className={`rounded-2xl border bg-white shadow-soft transition-colors ${expanded ? "border-moss-500 ring-2 ring-moss-200" : "border-paper-300"}`} data-testid="case-card" data-case-id={item.id} data-expanded={expanded}>
                 <CaseCardHeader item={item} expanded={expanded} onToggle={(element) => toggleCase(item.id, element)} panelId={panelId} />
                 {expanded ? (
-                  <div id={panelId} className="border-t border-leaf-100 px-3 pb-4 pt-4 sm:px-5 sm:pb-5">
+                  <div id={panelId} className="border-t border-paper-300 px-3 pb-4 pt-4 sm:px-5 sm:pb-5">
                     <CaseDetailPanel
                       caseId={item.id}
                       getAccessToken={getAccessToken}

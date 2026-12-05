@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 
 type HomeHeroImageProps = {
@@ -7,34 +8,56 @@ type HomeHeroImageProps = {
   alt: string;
 };
 
-const fallbackImage = "/images/organic-consulting-premium.svg";
+const fallbackImage = "/images/field-leaf-study.png";
 
 export default function HomeHeroImage({ src, alt }: HomeHeroImageProps) {
   const normalizedSrc = useMemo(() => {
     const value = (src ?? "").trim();
     return value.length > 0 ? value : fallbackImage;
   }, [src]);
-
   const [failed, setFailed] = useState(false);
   const resolvedSrc = failed ? fallbackImage : normalizedSrc;
+  const isLocalFallback = resolvedSrc === fallbackImage;
 
   return (
-    <div className="relative overflow-hidden rounded-[1.5rem] border border-white/90 bg-gradient-to-br from-[#F7F4EE] to-[#EEF6ED] shadow-[0_18px_40px_rgba(18,63,42,0.16)]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- URL pode vir dinâmica do storage e precisa fallback de erro em runtime. */}
-      <img
-        src={resolvedSrc}
-        alt={alt}
-        onError={() => setFailed(true)}
-        className="mx-auto h-auto max-h-[72vh] min-h-[220px] w-full object-contain object-center sm:min-h-[300px] lg:max-h-[700px] lg:object-cover"
-        loading="eager"
-      />
-      {failed ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/60 backdrop-blur-[1px]">
-          <span className="rounded-full border border-[#123F2A]/20 bg-white/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#123F2A]">
-            Imagem indisponível no momento
+    <figure className="m-0">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-paper-200 bg-paper-200">
+        {isLocalFallback ? (
+          <Image
+            src={fallbackImage}
+            alt={alt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 46vw"
+            priority
+            onError={() => setFailed(true)}
+            className="object-cover"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- imagem pode vir do conteúdo administrável e precisa de fallback em runtime.
+          <img
+            src={resolvedSrc}
+            alt={alt}
+            width={1200}
+            height={900}
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        )}
+        <span className="absolute bottom-3 left-3 rounded-md bg-paper-50/95 px-2.5 py-1.5 text-xs font-semibold text-moss-900">
+          Imagem ilustrativa
+        </span>
+        {failed ? (
+          <span role="status" className="absolute right-3 top-3 rounded-md bg-paper-50/95 px-2.5 py-1.5 text-xs font-semibold text-moss-900">
+            Exibindo imagem de apoio
           </span>
-        </div>
-      ) : null}
-    </div>
+        ) : null}
+      </div>
+      <figcaption className="mt-2 text-xs leading-5 text-slate-600">
+        Referência visual da planta; não é um caso enviado por usuário.
+      </figcaption>
+    </figure>
   );
 }

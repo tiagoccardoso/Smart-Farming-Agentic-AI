@@ -320,18 +320,18 @@ export default function CaseChat({
   let imageCounter = -1;
 
   return (
-    <section className="overflow-hidden rounded-[1.5rem] border border-leaf-200 bg-white shadow-soft" aria-labelledby={`chat-title-${caseId}`} data-testid="case-chat">
-      <div className="border-b border-leaf-100 bg-gradient-to-r from-leaf-50 via-white to-gold-50/60 px-4 py-4 sm:px-5">
+    <section className="overflow-hidden rounded-2xl border border-paper-300 bg-white shadow-soft" aria-labelledby={`chat-title-${caseId}`} data-testid="case-chat">
+      <div className="border-b border-paper-300 bg-paper-50 px-4 py-4 sm:px-5">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-leaf-700 text-white"><IconChat className="h-5 w-5" /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-moss-800 text-white"><IconChat className="h-5 w-5" /></span>
           <div className="min-w-0">
-            <h3 id={`chat-title-${caseId}`} className="text-lg font-black text-slate-950">Converse com a IA sobre este caso</h3>
+            <h3 id={`chat-title-${caseId}`} className="font-display text-xl text-moss-900">Converse com a IA sobre este caso</h3>
             <p className="mt-0.5 text-sm leading-6 text-slate-600">Tire dúvidas, conte novidades e envie fotos ou áudios. Tudo fica salvo neste caso e complementa a avaliação.</p>
           </div>
         </div>
       </div>
 
-      <div ref={listRef} className="max-h-[min(60vh,520px)] min-h-[180px] space-y-3 overflow-y-auto overscroll-contain bg-slate-50/70 px-3 py-4 sm:px-5" aria-live="polite" aria-busy={sending} data-testid="chat-messages">
+      <div ref={listRef} className="max-h-[min(60vh,520px)] min-h-[180px] space-y-3 overflow-y-auto overscroll-contain bg-paper-50/70 px-3 py-4 sm:px-5" aria-live="polite" aria-busy={sending} data-testid="chat-messages">
         {timeline.length === 0 ? (
           <div className="mx-auto max-w-md py-6 text-center">
             <p className="font-bold text-slate-800">Nenhuma mensagem ainda</p>
@@ -340,7 +340,7 @@ export default function CaseChat({
         ) : (
           timeline.map((item) => {
             const mine = item.role === "user";
-            const bubble = mine ? "bg-leaf-700 text-white rounded-br-md" : "bg-white text-slate-700 ring-1 ring-slate-200 rounded-bl-md";
+            const bubble = mine ? "bg-moss-800 text-white rounded-br-md" : "bg-white text-slate-800 ring-1 ring-paper-300 rounded-bl-md";
             if (item.kind === "image") imageCounter += 1;
             const thisImageIndex = imageCounter;
             return (
@@ -401,9 +401,9 @@ export default function CaseChat({
           <div className="flex justify-start">
             <div className="flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200" role="status">
               <span className="flex gap-1" aria-hidden="true">
-                <span className="h-2 w-2 animate-bounce rounded-full bg-leaf-500 [animation-delay:-0.2s]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-leaf-500 [animation-delay:-0.1s]" />
-                <span className="h-2 w-2 animate-bounce rounded-full bg-leaf-500" />
+                <span className="h-2 w-2 rounded-full bg-moss-700" />
+                <span className="h-2 w-2 rounded-full bg-moss-700/70" />
+                <span className="h-2 w-2 rounded-full bg-moss-700/40" />
               </span>
               {statusText || "Analisando as informações..."}
               {progress !== null && progress < 1 ? <span className="tabular-nums text-slate-400">{Math.round(progress * 100)}%</span> : null}
@@ -431,11 +431,11 @@ export default function CaseChat({
       ) : null}
       {notice ? <p className="border-t border-sky-100 bg-sky-50 px-4 py-2.5 text-sm text-sky-900" role="status">{notice}</p> : null}
 
-      <form onSubmit={send} className="space-y-3 border-t border-slate-100 bg-white px-3 py-3 sm:px-5">
+      <form onSubmit={send} className="space-y-3 border-t border-paper-300 bg-white px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
         {timeline.length < 2 && !draft ? (
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {QUICK_PROMPTS.map((prompt) => (
-              <button key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-leaf-300">
+              <button key={prompt} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus({ preventScroll: true }); }} className="min-h-10 shrink-0 rounded-full border border-paper-300 bg-paper-50 px-3 py-1.5 text-xs font-semibold text-moss-900 hover:border-moss-500">
                 {prompt}
               </button>
             ))}
@@ -488,7 +488,7 @@ export default function CaseChat({
               maxLength={4000}
               {...{ enterkeyhint: "send" }}
               placeholder={images.length ? "Comente as fotos (opcional)..." : "Escreva sua dúvida ou novidade..."}
-              className="min-h-[2.75rem] w-full min-w-0 resize-none rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-base leading-6 outline-none focus:border-leaf-400 sm:text-[0.95rem]"
+              className="min-h-12 w-full min-w-0 resize-none rounded-xl border border-paper-300 bg-paper-50 px-3.5 py-2.5 text-base leading-6 outline-none focus:border-moss-600 focus:bg-white focus:ring-4 focus:ring-moss-100 sm:text-[0.95rem]"
             />
           </div>
           <div className="flex shrink-0 gap-1 sm:order-1">
@@ -502,7 +502,7 @@ export default function CaseChat({
               <IconMic className="h-5 w-5" />
             </button>
           </div>
-          <button type="submit" disabled={!canSend} className="inline-flex h-11 shrink-0 justify-self-end sm:order-3 items-center justify-center gap-2 rounded-full bg-leaf-600 px-4 font-bold text-white shadow-sm hover:bg-leaf-700 disabled:bg-slate-300" aria-label="Enviar mensagem">
+          <button type="submit" disabled={!canSend} className="inline-flex h-12 shrink-0 justify-self-end sm:order-3 items-center justify-center gap-2 rounded-xl bg-moss-800 px-4 font-bold text-white shadow-sm hover:bg-moss-700 disabled:bg-slate-300" aria-label="Enviar mensagem">
             <IconSend className="h-5 w-5" />
             <span>Enviar</span>
           </button>

@@ -1,27 +1,59 @@
 import Link from "next/link";
+import BrandMark from "./BrandMark";
+
+const footerGroups = [
+  {
+    title: "Explorar",
+    links: [
+      { href: "/culturas", label: "Culturas" },
+      { href: "/doencas", label: "Saúde vegetal" },
+      { href: "/planos", label: "Planos" },
+      { href: "/agricultura-organica", label: "Agricultura orgânica" },
+    ],
+  },
+  {
+    title: "Atendimento",
+    links: [
+      { href: "/especialista", label: "Especialista" },
+      { href: "/qa", label: "Perguntas frequentes" },
+      { href: "/contact", label: "Contato" },
+      { href: "/about", label: "Sobre o PlantaSa" },
+    ],
+  },
+];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-leaf-100 bg-[#0F2F22] text-white">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 md:py-10 md:grid-cols-[1.4fr_1fr] md:items-center">
+    <footer className="border-t border-moss-800 bg-moss-900 text-paper-50">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr] md:gap-12 md:px-8 md:py-14">
         <div>
-          <div className="flex items-center justify-center gap-3 md:justify-start">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-sun-100">🌿</span>
-            <p className="text-lg font-bold">Plantasã</p>
-          </div>
-          <p className="mt-3 max-w-xl text-center text-sm leading-6 text-white/75 md:text-left">
-            Plantasã • Tecnologia, agronomia e orientação especializada para decisões no campo.
+          <Link href="/" className="inline-flex items-center gap-3 rounded-lg text-paper-50" aria-label="PlantaSa, página inicial">
+            <BrandMark className="bg-white/10 text-paper-50" />
+            <span className="text-lg font-bold">PlantaSa</span>
+          </Link>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-paper-100/80">
+            Orientação inicial para a saúde vegetal, acompanhamento de casos e consultoria agronômica.
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-4 text-sm font-semibold text-white/75 md:justify-end">
-          <Link href="/agricultura-organica" className="hover:text-white">Agricultura Orgânica</Link>
-          <Link href="/especialista" className="hover:text-white">Especialista</Link>
-          <Link href="/contact" className="hover:text-white">Contato</Link>
-          <Link href="/about" className="hover:text-white">Sobre</Link>
-        </div>
+
+        {footerGroups.map((group) => (
+          <nav key={group.title} aria-label={group.title}>
+            <h2 className="font-sans text-sm font-bold text-paper-50">{group.title}</h2>
+            <ul className="mt-3 grid gap-2">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-paper-100/80 underline-offset-4 hover:text-white hover:underline">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <div className="border-t border-white/10 px-6 py-4 text-center text-xs text-white/55">
-        © 2026 Plantasã. Consultoria agrícola com IA e revisão humana especializada.
+      <div className="border-t border-paper-50/15 px-4 py-5 text-center text-xs leading-5 text-paper-100/70">
+        <p>As orientações geradas por IA são preliminares e não substituem a avaliação de um profissional habilitado.</p>
+        <p className="mt-1">© PlantaSa</p>
       </div>
     </footer>
   );

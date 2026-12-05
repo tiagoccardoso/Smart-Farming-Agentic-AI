@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05",
+  "title": "Design System: PlantaSa",
+  "extensions": {
+    "colorMeta": {
+      "forest-ink": {
+        "role": "primary",
+        "displayName": "Tinta de Mata",
+        "canonical": "#203D33",
+        "tonalRamp": [
+          "#203D33",
+          "#2B4433",
+          "#395236",
+          "#486540",
+          "#56764B",
+          "#7E9C72",
+          "#AABF9F",
+          "#EFF3ED"
+        ]
+      },
+      "leaf": {
+        "role": "secondary",
+        "displayName": "Verde Folha",
+        "canonical": "#56764B",
+        "tonalRamp": [
+          "#29402D",
+          "#395236",
+          "#486540",
+          "#56764B",
+          "#6F8B5F",
+          "#8DA579",
+          "#B5C9A7",
+          "#F0F4ED"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel de Campo",
+        "canonical": "#F3EFE5",
+        "tonalRamp": [
+          "#747970",
+          "#A4A195",
+          "#C7C1B2",
+          "#DED8CB",
+          "#F3EFE5",
+          "#FBF9F3",
+          "#FFFEFA",
+          "#FFFFFF"
+        ]
+      },
+      "clay": {
+        "role": "tertiary",
+        "displayName": "Argila de Campo",
+        "canonical": "#A06B49",
+        "tonalRamp": [
+          "#3F281D",
+          "#583827",
+          "#704730",
+          "#87583C",
+          "#A06B49",
+          "#BA8964",
+          "#CFA98A",
+          "#F8F1EA"
+        ]
+      },
+      "pollen": {
+        "role": "tertiary",
+        "displayName": "Dourado Pólen",
+        "canonical": "#D9C98E",
+        "tonalRamp": [
+          "#3A2F18",
+          "#57451F",
+          "#705A29",
+          "#8B7438",
+          "#AE9550",
+          "#C7B16F",
+          "#D9C98E",
+          "#FAF6E9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Newsreader",
+        "purpose": "Títulos principais e títulos de seção."
+      },
+      "body": {
+        "displayName": "DM Sans",
+        "purpose": "Navegação, instruções, formulários e leitura prolongada."
+      },
+      "label": {
+        "displayName": "DM Sans Label",
+        "purpose": "Rótulos curtos e eyebrows de alta clareza."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft-surface",
+        "value": "0 10px 26px rgba(32, 61, 51, 0.08)",
+        "purpose": "Separação sutil de formulários e menus elevados."
+      },
+      {
+        "name": "tactile-emphasis",
+        "value": "0 12px 26px rgba(32, 61, 51, 0.12)",
+        "purpose": "Ênfase em superfícies interativas selecionadas."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "160ms ease-out",
+        "purpose": "Transições curtas de cor e borda, respeitando movimento reduzido."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ação Primária",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal identificada, com alto contraste sobre o verde de mata.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Começar análise</a>",
+      "css": ".ds-btn-primary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #203D33; border-radius: 12px; background: #203D33; color: #FFFEFA; padding: 12px 20px; font: 700 15px/1.25 'DM Sans', sans-serif; text-align: center; text-decoration: none; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-btn-primary:hover { border-color: #395236; background: #395236; } .ds-btn-primary:focus-visible { outline: 3px solid #56764B; outline-offset: 3px; }"
+    },
+    {
+      "name": "Campo de Texto",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo identificado, com área de toque generosa e foco evidente.",
+      "html": "<label class=\"ds-field-label\" for=\"email\">E-mail</label><input class=\"ds-field\" id=\"email\" type=\"email\" autocomplete=\"email\" />",
+      "css": ".ds-field-label { display: block; margin-bottom: 8px; color: #203D33; font: 600 14px/1.4 'DM Sans', sans-serif; } .ds-field { width: 100%; min-height: 48px; border: 1px solid #C7C1B2; border-radius: 12px; background: #FFFEFA; color: #203D33; padding: 12px 16px; font: 400 16px/1.5 'DM Sans', sans-serif; } .ds-field:focus-visible { border-color: #486540; outline: 3px solid #E0E9DE; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card de Papel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Superfície discreta para agrupar formulário, explicação ou resumo de caso.",
+      "html": "<section class=\"ds-card\"><h2>Leitura inicial por IA</h2><p>Orientação preliminar para o caso.</p></section>",
+      "css": ".ds-card { border: 1px solid #DED8CB; border-radius: 14px; background: #FBF9F3; color: #203D33; padding: 24px; } .ds-card h2 { margin: 0; font: 560 24px/1.2 'Newsreader', Georgia, serif; } .ds-card p { margin: 12px 0 0; color: #42564B; font: 400 16px/1.5 'DM Sans', sans-serif; }"
+    },
+    {
+      "name": "Link de Navegação",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Rota compacta e identificada, com foco e estado ativo claros.",
+      "html": "<a class=\"ds-nav-link\" href=\"/#como-funciona\">Como funciona</a>",
+      "css": ".ds-nav-link { display: inline-flex; min-height: 44px; align-items: center; border-radius: 8px; color: #334155; padding: 0 12px; font: 600 14px/1.4 'DM Sans', sans-serif; text-decoration: none; } .ds-nav-link:hover { background: #F3EFE5; color: #203D33; } .ds-nav-link[aria-current='page'] { background: #E0E9DE; color: #203D33; } .ds-nav-link:focus-visible { outline: 3px solid #56764B; outline-offset: 2px; }"
+    },
+    {
+      "name": "Legenda Ilustrativa",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Legenda curta que não depende somente da cor para ser compreendida.",
+      "html": "<span class=\"ds-chip\">Imagem ilustrativa</span>",
+      "css": ".ds-chip { display: inline-flex; min-height: 24px; align-items: center; border-radius: 6px; background: rgba(255, 254, 250, 0.95); color: #203D33; padding: 6px 10px; font: 600 12px/1.4 'DM Sans', sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Arquivo de Campo",
+    "overview": "Cada preocupação de saúde vegetal aparece como um registro de campo: observações claras, leitura inicial por IA e próximo passo prático. Papel quente, tinta botânica e tons de solo criam uma linguagem agronômica sem deixar todas as superfícies verdes. Newsreader dá voz editorial aos títulos; DM Sans mantém navegação e controles familiares e legíveis.",
+    "keyCharacteristics": [
+      "Composição de caderno de campo com espaçamento legível.",
+      "Separação clara entre orientação preliminar por IA e avaliação profissional.",
+      "Ação principal única em cada ponto de decisão.",
+      "Tipografia local e navegação mobile."
+    ],
+    "rules": [
+      {
+        "name": "Regra do Verde como Acento",
+        "body": "Reserve o verde para identidade, foco e ações principais; mantenha grandes superfícies neutras.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Mantenha explícito o papel preliminar da IA junto à ação ou ao resultado.",
+      "Use superfícies neutras quentes e reserve o verde para identidade, foco e ações principais.",
+      "Mantenha rótulos visíveis, áreas de toque com pelo menos 44px e indicadores de foco claros.",
+      "Identifique imagens editoriais de plantas como ilustrativas."
+    ],
+    "donts": [
+      "Não apresente resultados da IA como diagnóstico agronômico definitivo.",
+      "Não invente depoimentos, certificações, logotipos de clientes, métricas ou resultados de tratamento.",
+      "Não use uma foto como único indicador de doença ou diagnóstico.",
+      "Não adicione movimento que distraia da leitura, do envio de arquivos ou do acompanhamento de um caso."
+    ]
+  }
+}

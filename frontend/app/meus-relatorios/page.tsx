@@ -162,7 +162,7 @@ function EmptyState({ hasCases }: { hasCases: boolean }) {
           : "Envie sintomas, cultura, propriedade e anexos para iniciar a pré-análise com IA e acompanhar tudo por aqui."}
       </p>
       {!hasCases && (
-        <Link href="/enviar-caso" className="mt-6 inline-flex rounded-full bg-leaf-600 px-6 py-3 text-sm font-semibold text-white shadow-soft hover:bg-leaf-700">
+        <Link href="/enviar-caso?destino=consultoria-ia" className="mt-6 inline-flex rounded-full bg-leaf-600 px-6 py-3 text-sm font-semibold text-white shadow-soft hover:bg-leaf-700">
           Enviar meu primeiro caso
         </Link>
       )}
@@ -310,7 +310,7 @@ export default function MeusRelatoriosPage() {
       <WorkflowStepper
         className="mt-8"
         steps={[
-          { title: "Enviar caso", description: "Cultura, sintomas, histórico e anexos.", href: "/enviar-caso", status: cases.length > 0 ? "done" : "next" },
+          { title: "Enviar caso", description: "Cultura, sintomas, histórico e anexos.", href: "/enviar-caso?destino=consultoria-ia", status: cases.length > 0 ? "done" : "next" },
           { title: "Consultoria IA", description: "Pré-análise e badge de risco.", href: "/consultoria-ia", status: cases.some((caseItem) => caseItem.ai_summary) ? "done" : "next" },
           { title: "Revisão humana", description: "Pagamento e fila da especialista.", href: "/revisao-humana", status: cases.some((caseItem) => caseItem.human_review_requested) ? "done" : "next" },
           { title: "Relatório final", description: "Parecer da Doutora e download.", status: cases.some((caseItem) => caseItem.latestHumanReview || caseItem.latestReport) ? "current" : "next" }

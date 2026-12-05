@@ -1,0 +1,8 @@
+{
+  "asset": "plantasa-social-preview.png",
+  "created": "2026-12-05",
+  "purpose": "Open Graph and Twitter social preview image",
+  "tool": "OpenAI image generation",
+  "prompt": "Create a wide landscape social preview image, roughly 1.91:1 composition, for a Brazilian agricultural plant-health guidance platform. Editorial field-guide photography: close-up of a real soybean leaf with subtle natural leaf texture against a softly blurred green field, warm daylight, calm and trustworthy, restrained botanical detail, warm ivory and deep forest green tones with a little muted clay. Keep the left third visually quiet and low contrast so a web page can place a title there. Refined magazine art direction, natural and grounded, not glossy commercial stock. No people, no text, no letters, no numbers, no logo, no badges, no frame, no UI, no visible diagnosis markers or claim of treatment.",
+  "note": "Generated editorial illustration; does not represent a real user submission, field, disease, treatment result, or diagnosis."
+}

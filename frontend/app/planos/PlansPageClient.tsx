@@ -32,7 +32,7 @@ type Feedback = { type: "success" | "error" | "info"; message: string; action?: 
 
 function CheckIcon() {
   return (
-    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-leaf-100 text-xs font-bold text-leaf-700">
+    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-moss-100 text-xs font-bold text-moss-800">
       ✓
     </span>
   );
@@ -56,21 +56,21 @@ function PlanCard({
 
   return (
     <article
-      className={`relative flex h-full flex-col rounded-[2rem] border bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:shadow-xl ${
-        plan.highlighted ? "border-leaf-500 ring-4 ring-leaf-100 xl:scale-[1.04] xl:p-7" : "border-leaf-100"
+      className={`relative flex h-full flex-col rounded-2xl border bg-white p-5 shadow-soft transition-shadow hover:shadow-tactile sm:p-6 ${
+        plan.highlighted ? "border-moss-600 ring-2 ring-moss-200" : "border-paper-300"
       }`}
     >
       {plan.badge && (
-        <span className="absolute -top-4 left-6 rounded-full bg-leaf-700 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-soft">
+        <span className="absolute -top-4 left-5 rounded-full bg-moss-800 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-soft">
           {plan.badge}
         </span>
       )}
-      {plan.eyebrow && <p className="text-xs font-bold uppercase tracking-[0.2em] text-leaf-700">{plan.eyebrow}</p>}
-      <h3 className="mt-3 text-xl font-black text-slate-950 sm:text-2xl">{plan.name}</h3>
+      {plan.eyebrow && <p className="text-xs font-bold uppercase tracking-[0.16em] text-moss-700">{plan.eyebrow}</p>}
+      <h3 className="mt-3 font-display text-2xl text-moss-900">{plan.name}</h3>
       {plan.audience && <p className="mt-2 text-sm leading-6 text-slate-600 sm:min-h-12">{plan.audience}</p>}
 
-      <div className="mt-5 rounded-3xl bg-slate-50 p-4">
-        <p className="text-2xl font-black text-slate-950 sm:text-3xl">{formatPlanPrice(plan)}</p>
+      <div className="mt-5 rounded-xl border border-paper-200 bg-paper-50 p-4">
+        <p className="font-display text-3xl text-moss-900 sm:text-4xl">{formatPlanPrice(plan)}</p>
         {!quote && plan.price_note && <p className="mt-2 text-xs leading-5 text-slate-500">{plan.price_note}</p>}
       </div>
 
@@ -86,7 +86,7 @@ function PlanCard({
       </ul>
 
       {plan.exclusions.length > 0 && (
-        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-5 rounded-xl border border-paper-300 bg-paper-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Não inclui</p>
           <ul className="mt-2 space-y-2 text-xs text-slate-600">
             {plan.exclusions.map((item) => (
@@ -106,8 +106,8 @@ function PlanCard({
         type="button"
         onClick={() => onSelect(plan)}
         disabled={Boolean(loadingKey)}
-        className={`mt-6 rounded-full px-5 py-3 text-sm font-bold shadow-soft transition focus:outline-none focus:ring-4 focus:ring-leaf-200 disabled:cursor-wait disabled:opacity-70 ${
-          plan.highlighted ? "bg-leaf-700 text-white hover:bg-leaf-800" : "bg-leaf-600 text-white hover:bg-leaf-700"
+        className={`ps-button mt-6 w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss-700 disabled:cursor-wait disabled:opacity-70 ${
+          plan.highlighted ? "border border-moss-900 bg-moss-900 text-white hover:bg-moss-800" : "border border-moss-700 bg-white text-moss-900 hover:bg-moss-50"
         }`}
       >
         {isLoading ? "Preparando..." : plan.button_label}
@@ -214,7 +214,7 @@ export default function PlansPageClient() {
   if (loading) {
     return (
       <main className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8" aria-busy="true">
-        <div className="rounded-3xl border border-leaf-100 bg-white p-8 text-slate-600 shadow-soft">Carregando planos...</div>
+        <div className="rounded-2xl border border-paper-300 bg-paper-50 p-8 text-slate-700 shadow-soft">Carregando planos...</div>
       </main>
     );
   }
@@ -222,7 +222,7 @@ export default function PlansPageClient() {
   if (error || !data) {
     return (
       <main className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-800" role="alert">
+        <div className="rounded-2xl border border-red-300 bg-red-50 p-6 text-red-900" role="alert">
           {error || "Os planos não estao disponíveis no momento."}
         </div>
       </main>
@@ -232,13 +232,13 @@ export default function PlansPageClient() {
   const { settings, plans } = data;
 
   return (
-    <main className="bg-gradient-to-b from-leaf-50 via-white to-soil-50/60">
+    <main className="bg-paper-100">
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:py-20 lg:px-8">
-        <div className="overflow-hidden rounded-[2rem] border border-white/80 bg-hero-gradient shadow-soft">
+        <div className="overflow-hidden rounded-2xl border border-paper-300 bg-paper-50 shadow-soft">
           <div className="grid gap-8 p-6 md:p-10 xl:grid-cols-[1.1fr_0.9fr] xl:items-center">
             <div>
               {settings.eyebrow && (
-                <p className="mb-4 inline-flex rounded-full bg-white/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-leaf-700 shadow-sm">
+                <p className="mb-4 inline-flex rounded-full border border-moss-500 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-moss-800">
                   {settings.eyebrow}
                 </p>
               )}
@@ -248,7 +248,7 @@ export default function PlansPageClient() {
                 {settings.value_phrases.map((phrase) => (
                   <span
                     key={phrase}
-                    className="rounded-full border border-leaf-200 bg-white/85 px-4 py-2 text-sm font-semibold text-leaf-800 shadow-sm"
+                    className="rounded-full border border-paper-300 bg-white/85 px-4 py-2 text-sm font-semibold text-moss-900"
                   >
                     {phrase}
                   </span>
@@ -256,12 +256,12 @@ export default function PlansPageClient() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-white/80 bg-white/90 p-5 shadow-soft">
+            <div className="rounded-xl border border-paper-300 bg-white p-5">
               <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">{settings.strategy_label}</p>
               <h2 className="mt-3 text-2xl font-bold text-slate-900">{settings.strategy_title}</h2>
               <div className="mt-5 grid gap-3 text-sm text-slate-700">
                 {settings.strategy_items.map((item) => (
-                  <div key={item} className="flex items-start gap-3 rounded-2xl bg-leaf-50 p-3">
+                  <div key={item} className="flex items-start gap-3 rounded-xl bg-moss-50 p-3">
                     <CheckIcon />
                     <span>{item}</span>
                   </div>
@@ -276,20 +276,20 @@ export default function PlansPageClient() {
 
         {feedback && (
           <div
-            className={`mt-8 flex flex-col gap-3 rounded-3xl border p-5 text-sm font-medium shadow-soft sm:flex-row sm:items-center sm:justify-between ${
+            className={`mt-8 flex flex-col gap-3 rounded-2xl border p-5 text-sm font-medium shadow-soft sm:flex-row sm:items-center sm:justify-between ${
               feedback.type === "success"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                 : feedback.type === "error"
                   ? "border-red-200 bg-red-50 text-red-700"
                   : "border-amber-200 bg-amber-50 text-amber-900"
             }`}
-            role="status"
+            role={feedback.type === "error" ? "alert" : "status"}
           >
             <span>{feedback.message}</span>
             {feedback.action && (
               <Link
                 href={feedback.action.href}
-                className="shrink-0 rounded-full bg-white px-4 py-2 text-center text-sm font-bold text-leaf-700 shadow-sm"
+                className="ps-button ps-button-secondary shrink-0"
               >
                 {feedback.action.label}
               </Link>
@@ -313,11 +313,11 @@ export default function PlansPageClient() {
         <section
           id="atendimento-pontual"
           aria-labelledby="atendimento-pontual-titulo"
-          className="mt-12 rounded-[2rem] border border-leaf-100 bg-white p-6 shadow-soft md:p-8"
+          className="mt-12 rounded-2xl border border-paper-300 bg-white p-6 shadow-soft md:p-8"
         >
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl">
-              <h2 id="atendimento-pontual-titulo" className="text-2xl font-black text-slate-950 sm:text-3xl">
+              <h2 id="atendimento-pontual-titulo" className="font-display text-3xl text-moss-900 sm:text-4xl">
                 {settings.onetime_title}
               </h2>
               {settings.onetime_description && (
@@ -327,7 +327,7 @@ export default function PlansPageClient() {
 
             <Link
               href={CONTACT_HREF}
-              className="shrink-0 rounded-full bg-leaf-700 px-6 py-3 text-center text-sm font-bold text-white shadow-soft transition hover:bg-leaf-800 focus:outline-none focus:ring-4 focus:ring-leaf-200"
+              className="ps-button ps-button-primary shrink-0"
             >
               {settings.onetime_button_label || "Falar com a equipe"}
             </Link>
