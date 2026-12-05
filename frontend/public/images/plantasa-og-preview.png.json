@@ -1,0 +1,7 @@
+{
+  "asset": "plantasa-og-preview.png",
+  "source": "Existing repository asset; original creator and creation date are not recorded.",
+  "role": "Legacy static preview image; current metadata uses plantasa-social-preview.png instead.",
+  "status": "Pre-existing and retained unchanged during the redesign.",
+  "note": "No source reference to this legacy path was found in the application code. Kept to avoid breaking unknown external links."
+}
