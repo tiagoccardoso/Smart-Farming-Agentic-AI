@@ -18,10 +18,11 @@ export default function HomeHeroImage({ src, alt }: HomeHeroImageProps) {
   const [failed, setFailed] = useState(false);
   const resolvedSrc = failed ? fallbackImage : normalizedSrc;
   const isLocalFallback = resolvedSrc === fallbackImage;
+  const mediaFrameClassName = isLocalFallback ? "aspect-[4/3]" : "min-h-[20rem]";
 
   return (
     <figure className="m-0">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-paper-200 bg-paper-200">
+      <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-2xl border border-paper-200 bg-paper-100 ${mediaFrameClassName}`}>
         {isLocalFallback ? (
           <Image
             src={fallbackImage}
@@ -30,17 +31,16 @@ export default function HomeHeroImage({ src, alt }: HomeHeroImageProps) {
             sizes="(max-width: 1024px) 100vw, 46vw"
             priority
             onError={() => setFailed(true)}
-            className="object-cover"
+            className="object-contain"
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- imagem pode vir do conteúdo administrável e precisa de fallback em runtime.
           <img
             src={resolvedSrc}
             alt={alt}
-            width={1200}
-            height={900}
             onError={() => setFailed(true)}
-            className="h-full w-full object-cover"
+            className="mx-auto block h-auto w-auto max-w-full object-contain"
+            style={{ maxHeight: "min(32rem, calc(100svh - 10rem))" }}
             loading="eager"
             fetchPriority="high"
             decoding="async"
