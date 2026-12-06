@@ -38,7 +38,7 @@ export default async function EspecialistaPage() {
           <div className="mx-auto w-full max-w-sm lg:mx-0 lg:justify-self-end">
             {page.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element -- imagem profissional é administrada pelo painel.
-              <img src={page.image_url} alt={`Foto profissional de ${page.title ?? "especialista agronômica"}`} className="aspect-[4/5] w-full rounded-xl border border-paper-300 bg-paper-100 object-cover" />
+              <img src={page.image_url} alt={`Foto profissional de ${page.title ?? "especialista agronômica"}`} className="block h-auto w-full rounded-xl border border-paper-300 bg-paper-100 object-contain" />
             ) : (
               <div className="flex aspect-[4/5] w-full flex-col justify-end rounded-xl border border-paper-300 bg-paper-100 p-5 sm:p-6">
                 <span className="font-display text-7xl text-moss-500" aria-hidden="true">Pl.</span>
