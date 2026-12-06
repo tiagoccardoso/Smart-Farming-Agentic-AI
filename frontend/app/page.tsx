@@ -1,7 +1,7 @@
 import Link from "next/link";
 import HomeHeroImage from "../components/HomeHeroImage";
 import { resolveHomepagePrimaryActionUrl } from "../lib/homepage-primary-action";
-import { getSitePage } from "../lib/site-pages";
+import { agriculturaOrganicaFallback, getSitePage } from "../lib/site-pages";
 
 const steps = [
   {
@@ -34,7 +34,11 @@ const questions = [
 ];
 
 export default async function HomePage() {
-  const page = await getSitePage("home");
+  const [page, organicPage] = await Promise.all([
+    getSitePage("home"),
+    getSitePage("agricultura-organica"),
+  ]);
+  const heroImage = organicPage.image_url?.trim() || agriculturaOrganicaFallback.image_url;
   const content = page.content ?? {};
   const heroTitle = page.title || "Entenda melhor o que pode estar acontecendo com sua planta.";
   const heroSubtitle = page.subtitle || "Envie fotos e descreva os sintomas. O PlantaSa organiza uma avaliação inicial por IA e ajuda você a encontrar os próximos passos.";
@@ -68,8 +72,8 @@ export default async function HomePage() {
           </div>
           <div data-home-hero-visual className="lg:pl-2">
             <HomeHeroImage
-              src={page.image_url}
-              alt="Imagem ilustrativa de uma folha de cultivo, sem relação com um caso real ou diagnóstico."
+              src={heroImage}
+              alt="Ilustração de uma propriedade agrícola e cultivo de hortaliças."
             />
           </div>
         </div>
