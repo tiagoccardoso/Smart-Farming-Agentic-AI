@@ -1,5 +1,8 @@
 import Link from "next/link";
 import BrandMark from "./BrandMark";
+import WhatsAppIcon from "./WhatsAppIcon";
+import WhatsAppLink from "./WhatsAppLink";
+import { PLANTASA_WHATSAPP } from "../lib/site-contact";
 
 const footerGroups = [
   {
@@ -47,6 +50,17 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              {group.title === "Atendimento" ? (
+                <li>
+                  <WhatsAppLink className="inline-flex min-h-11 items-center gap-3 rounded-lg text-sm text-paper-100/80 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-leaf-300 focus-visible:ring-offset-2 focus-visible:ring-offset-moss-900">
+                    <WhatsAppIcon className="h-5 w-5 shrink-0 text-[#25D366]" />
+                    <span className="grid gap-0.5">
+                      <span className="font-semibold text-paper-50">WhatsApp</span>
+                      <span className="text-xs text-paper-100/75">{PLANTASA_WHATSAPP.displayNumber}</span>
+                    </span>
+                  </WhatsAppLink>
+                </li>
+              ) : null}
             </ul>
           </nav>
         ))}

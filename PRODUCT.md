@@ -12,11 +12,11 @@ Produtores rurais e profissionais da agronomia que precisam compreender sintomas
 
 ## Product Purpose
 
-O PlantaSa apoia decisões sobre saúde vegetal por meio de análise preliminar de imagens e sintomas com inteligência artificial, acompanhamento de casos e acesso a consultoria agronômica especializada quando necessário. O resultado esperado é ajudar o usuário a entender o caso e os próximos passos possíveis, sem apresentar a IA como diagnóstico definitivo.
+O PlantaSa oferece consultoria agronômica especializada para produtores e profissionais do campo, com acompanhamento de casos e avaliação inicial assistida por inteligência artificial. A IA orienta a triagem; a avaliação profissional e os pareceres técnicos permanecem com especialistas. O resultado esperado é ajudar a pessoa a compreender o caso e os próximos passos com apoio agronômico confiável.
 
 ## Positioning
 
-O fluxo combina envio de fotos e sintomas, avaliação inicial por IA, conversa sobre o caso e possibilidade de solicitar análise profissional especializada.
+O posicionamento principal é a consultoria agronômica especializada. O fluxo combina envio de fotos e sintomas, orientação inicial por IA, acompanhamento do caso e acesso à avaliação profissional de um especialista.
 
 ## Operating Context
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import SectionTitle from "../SectionTitle";
 
 type Props = {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle: string;
   backLink?: { href: string; label: string };
@@ -18,9 +18,11 @@ export default function PageHeader({ eyebrow, title, subtitle, backLink }: Props
         </Link>
       ) : null}
       <div className={backLink ? "mt-4" : ""}>
-        <p className="mb-3 inline-flex max-w-full rounded-full border border-moss-500 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.1em] text-moss-900">
-          {eyebrow}
-        </p>
+        {eyebrow ? (
+          <p className="mb-3 inline-flex max-w-full rounded-full border border-moss-500 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.1em] text-moss-900">
+            {eyebrow}
+          </p>
+        ) : null}
         <SectionTitle title={title} subtitle={subtitle} />
       </div>
     </>

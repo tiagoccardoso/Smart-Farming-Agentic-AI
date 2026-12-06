@@ -38,6 +38,7 @@ import RequestAttachments, { appendAttachments, getAttachmentBlocker } from "./R
 import SubmitButton from "./SubmitButton";
 import { formCardClass, inputClass } from "./styles";
 import { usePublicRequestSubmit, useUnsavedChangesWarning } from "./usePublicRequestSubmit";
+import WhatsAppContactCard from "./WhatsAppContactCard";
 
 type Property = { id: string; name: string };
 
@@ -47,9 +48,8 @@ const ENDPOINTS: Record<PublicRequestOrigin, string> = {
 };
 
 /** Apenas o cabecalho da pagina muda conforme o ponto de entrada. */
-const HEADERS: Record<PublicRequestOrigin, { eyebrow: string; title: string; subtitle: string; backLink?: { href: string; label: string } }> = {
+const HEADERS: Record<PublicRequestOrigin, { eyebrow?: string; title: string; subtitle: string; backLink?: { href: string; label: string } }> = {
   contact: {
-    eyebrow: "Atendimento PlantaSa",
     title: "Fale com a especialista",
     subtitle:
       "Conte o que você precisa: consultoria, visita técnica, revisão de caso agrícola ou transição para produção orgânica. Se preferir, anexe fotos ou grave um áudio."
@@ -217,6 +217,7 @@ export default function PublicRequestForm({ origin }: { origin: PublicRequestOri
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-16">
       <PageHeader eyebrow={header.eyebrow} title={header.title} subtitle={header.subtitle} backLink={header.backLink} />
+      {origin === "contact" ? <WhatsAppContactCard /> : null}
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate className={`relative ${formCardClass}`}>
         <HoneypotField value={website} onChange={setWebsite} />
