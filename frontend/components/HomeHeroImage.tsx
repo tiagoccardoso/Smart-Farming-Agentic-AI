@@ -8,7 +8,7 @@ type HomeHeroImageProps = {
   alt: string;
 };
 
-const fallbackImage = "/images/field-leaf-study.png";
+const fallbackImage = "/images/organic-consulting-premium.svg";
 
 export default function HomeHeroImage({ src, alt }: HomeHeroImageProps) {
   const normalizedSrc = useMemo(() => {
@@ -56,7 +56,7 @@ export default function HomeHeroImage({ src, alt }: HomeHeroImageProps) {
         ) : null}
       </div>
       <figcaption className="mt-2 text-xs leading-5 text-slate-600">
-        Referência visual da planta; não é um caso enviado por usuário.
+        Imagem de apoio; não representa uma propriedade ou resultado específico.
       </figcaption>
     </figure>
   );
