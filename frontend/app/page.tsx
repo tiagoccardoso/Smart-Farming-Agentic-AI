@@ -49,7 +49,7 @@ export default async function HomePage() {
   return (
     <div className="bg-paper-100 text-moss-900">
       <section data-home-hero aria-labelledby="home-title" className="border-b border-paper-200 bg-paper-100">
-        <div className="mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:px-8 lg:py-16">
+        <div className="mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-14 lg:px-8 lg:py-16">
           <div data-home-hero-copy>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-moss-700 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-moss-900 sm:text-sm">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-leaf-600" />
@@ -70,7 +70,7 @@ export default async function HomePage() {
               <span><strong className="font-bold text-moss-900">Orientação inicial por IA.</strong> {heroText || "A análise é preliminar e não substitui a avaliação de um profissional de agronomia."}</span>
             </p>
           </div>
-          <div data-home-hero-visual className="lg:pl-2">
+          <div data-home-hero-visual className="lg:pl-2 lg:pt-12">
             <HomeHeroImage
               src={heroImage}
               alt="Ilustração de uma propriedade agrícola e cultivo de hortaliças."
