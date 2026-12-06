@@ -1,6 +1,6 @@
 ---
 name: PlantaSa
-description: Orientação inicial para a saúde vegetal, com acompanhamento de casos e consultoria agronômica.
+description: Consultoria agronômica especializada, com acompanhamento de casos e orientação inicial por IA.
 colors:
   forest-ink: "#203D33"
   leaf: "#56764B"
