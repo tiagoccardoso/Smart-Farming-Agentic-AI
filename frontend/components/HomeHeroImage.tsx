@@ -18,7 +18,7 @@ export default function HomeHeroImage({ src, alt }: HomeHeroImageProps) {
   const [failed, setFailed] = useState(false);
   const resolvedSrc = failed ? fallbackImage : normalizedSrc;
   const isLocalFallback = resolvedSrc === fallbackImage;
-  const mediaFrameClassName = isLocalFallback ? "aspect-[4/3]" : "min-h-[20rem]";
+  const mediaFrameClassName = isLocalFallback ? "aspect-[4/3]" : "aspect-[3/2]";
 
   return (
     <figure className="m-0">
