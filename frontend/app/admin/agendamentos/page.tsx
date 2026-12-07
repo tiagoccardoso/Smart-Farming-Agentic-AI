@@ -16,6 +16,11 @@ export default function Page() {
   const [sortBy, setSortBy] = useState("created_at");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [targetRequestId, setTargetRequestId] = useState("");
+
+  useEffect(() => {
+    setTargetRequestId(new URLSearchParams(window.location.search).get("requestId") ?? "");
+  }, []);
 
   const load = useCallback(async () => {
     const session = await getCurrentAuthSession();
@@ -25,13 +30,21 @@ export default function Page() {
     if (cityFilter) params.set("city", cityFilter);
     if (stateFilter) params.set("state", stateFilter);
     if (sourceFilter !== "todas") params.set("source", sourceFilter);
+    if (targetRequestId) params.set("requestId", targetRequestId);
     params.set("sort", sortBy);
     const response = await fetch(`/api/admin/agendamentos?${params.toString()}`, { headers: { Authorization: `Bearer ${session.access_token}` } });
     if (response.ok) setItems((await response.json()).items || []);
     else setError("Não foi possível carregar os agendamentos.");
-  }, [cityFilter, sortBy, sourceFilter, stateFilter, statusFilter]);
+  }, [cityFilter, sortBy, sourceFilter, stateFilter, statusFilter, targetRequestId]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (!targetRequestId || !items.some((item) => item.id === targetRequestId)) return;
+    const target = document.getElementById(`request-${targetRequestId}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.focus({ preventScroll: true });
+  }, [items, targetRequestId]);
 
   return <div className='mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-10'>
     <h1 className='text-xl font-bold text-[#123F2A] sm:text-3xl'>Agendamentos</h1>
@@ -45,11 +58,11 @@ export default function Page() {
     </div>
     {message && <p className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{message}</p>}
     {error && <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
-    <div className='mt-6 space-y-4'>{items.length === 0 ? <div className="rounded-3xl border bg-white p-6 text-slate-600">Nenhum agendamento encontrado.</div> : items.map((item) => <Card key={item.id} item={item} onSaved={(text) => { setMessage(text); setError(""); load(); }} onDeleted={(text) => { setMessage(text); setError(""); setItems((current) => current.filter((row) => row.id !== item.id)); }} onError={(text) => { setError(text); setMessage(""); }} />)}</div>
+    <div className='mt-6 space-y-4'>{items.length === 0 ? <div className="rounded-3xl border bg-white p-6 text-slate-600">Nenhum agendamento encontrado.</div> : items.map((item) => <Card key={item.id} item={item} isTarget={item.id === targetRequestId} onSaved={(text) => { setMessage(text); setError(""); load(); }} onDeleted={(text) => { setMessage(text); setError(""); setItems((current) => current.filter((row) => row.id !== item.id)); }} onError={(text) => { setError(text); setMessage(""); }} />)}</div>
   </div>;
 }
 
-function Card({ item, onSaved, onDeleted, onError }: { item: any; onSaved: (message: string) => void; onDeleted: (message: string) => void; onError: (message: string) => void }) {
+function Card({ item, isTarget, onSaved, onDeleted, onError }: { item: any; isTarget: boolean; onSaved: (message: string) => void; onDeleted: (message: string) => void; onError: (message: string) => void }) {
   const [status, setStatus] = useState(item.status);
   const [notes, setNotes] = useState(item.internal_notes ?? "");
   const [saving, setSaving] = useState(false);
@@ -91,7 +104,7 @@ function Card({ item, onSaved, onDeleted, onError }: { item: any; onSaved: (mess
     }
   }
 
-  return <div className='rounded-3xl border border-leaf-100 bg-white p-5 shadow-soft'>
+  return <div id={`request-${item.id}`} tabIndex={-1} className={`scroll-mt-24 rounded-3xl border bg-white p-5 shadow-soft focus:outline-none focus:ring-2 focus:ring-leaf-600 ${isTarget ? "border-leaf-600 ring-2 ring-leaf-200" : "border-leaf-100"}`}>
     <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
       <p className='min-w-0 break-words font-semibold text-[#123F2A]'>{item.name} • {contactRequestTypeLabel(item.service_type ?? item.request_type)}</p>
       {isQuoteRequestSource(item.source) ? <QuoteRequestBadge /> : null}

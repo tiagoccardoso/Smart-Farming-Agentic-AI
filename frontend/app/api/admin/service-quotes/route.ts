@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdminRequest } from "../../../../lib/server/supabaseAdmin";
 import { errorMessage, errorStatus, requireRole } from "../../../../lib/server/request-auth";
 import { QUOTE_SOURCE } from "../../../../lib/service-quotes";
+import { isUuid } from "../../../../lib/server/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,11 @@ export async function GET(request: NextRequest) {
   try {
     await requireRole(request, ["admin", "specialist"]);
 
+    const requestId = request.nextUrl.searchParams.get("requestId");
+    if (requestId && !isUuid(requestId)) return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
+    const idFilter = requestId ? `&id=eq.${requestId}` : "";
     const rows = await supabaseAdminRequest<unknown[]>(
-      `/rest/v1/specialist_visit_requests?source=eq.${encodeURIComponent(QUOTE_SOURCE)}&select=id,name,email,phone,city,state,service_type,message,notes,status,user_id,property_id,internal_notes,attachments,created_at,updated_at&order=created_at.desc&limit=200`,
+      `/rest/v1/specialist_visit_requests?source=eq.${encodeURIComponent(QUOTE_SOURCE)}${idFilter}&select=id,name,email,phone,city,state,service_type,message,notes,status,user_id,property_id,internal_notes,attachments,created_at,updated_at&order=created_at.desc&limit=200`,
       { method: "GET" }
     );
 

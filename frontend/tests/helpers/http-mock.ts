@@ -9,6 +9,7 @@ export type RecordedCall = {
   url: string;
   method: string;
   body: unknown;
+  headers: Headers;
 };
 
 export type MockResponse = { status?: number; body?: unknown };
@@ -47,7 +48,7 @@ export function installFetchMock(handler: MockHandler): FetchMock {
       }
     }
 
-    const call: RecordedCall = { url, method, body };
+    const call: RecordedCall = { url, method, body, headers: new Headers(init?.headers) };
     calls.push(call);
 
     const result = handler(call);

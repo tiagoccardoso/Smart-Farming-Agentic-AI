@@ -67,9 +67,9 @@ components:
 
 ## Visão geral
 
-**Creative North Star: "Arquivo de Campo"**
+**Creative North Star: "Caderno de Campo Digital"**
 
-Cada preocupação com a saúde vegetal aparece como um registro de campo: primeiro as observações, depois a leitura inicial por IA e, em seguida, um próximo passo prático. Papel quente, tinta botânica e acentos de solo dão ao produto um caráter agronômico sem deixar todas as superfícies verdes.
+Cada preocupação com a saúde vegetal aparece como um registro de campo: primeiro as observações, depois a leitura inicial por IA e, em seguida, um próximo passo prático. O caderno de campo digital usa papel quente, tinta botânica e acentos de solo para dar ao produto um caráter agronômico sem deixar todas as superfícies verdes.
 
 Newsreader dá peso editorial aos títulos. DM Sans mantém a navegação, os formulários e as instruções longas familiares e legíveis. Fotos editoriais são identificadas como ilustrativas e não sugerem um caso real ou diagnóstico.
 
@@ -169,6 +169,12 @@ Controles usam cantos de 12px, cards agrupados usam 14px e superfícies de desta
 
 ### Registro de campo
 - Cada caso mantém juntos seu contexto, fotos, leitura preliminar por IA e próximo passo. Imagens de referência são identificadas como ilustrativas e a avaliação profissional permanece como caminho distinto.
+
+## Central de Notificações
+
+A Central atende primeiro administradores e especialistas que precisam perceber o que exige resposta, abrir a solicitação correta e acompanhar seu andamento. Use uma fila legível com contagem compacta, tempo de espera, status e responsável; o histórico fica disponível sem competir com o trabalho pendente. O sino e o resumo são discretos e aparecem apenas para os papéis autorizados.
+
+Prefira grupos e linhas de lista a cartões repetidos. Use cor semântica com rótulo textual para prioridade e status, e mantenha “não lida” separado do estado de atendimento. Filtros ficam em linha em telas amplas e se empilham em telas estreitas. Evite excesso de cartões, cores, alertas e indicadores decorativos.
 
 ## Orientações
 
