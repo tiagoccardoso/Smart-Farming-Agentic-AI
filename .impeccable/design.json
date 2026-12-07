@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-07",
   "title": "Design System: PlantaSa",
   "extensions": {
     "colorMeta": {
@@ -175,13 +175,14 @@
     }
   ],
   "narrative": {
-    "northStar": "Arquivo de Campo",
-    "overview": "Cada preocupação de saúde vegetal aparece como um registro de campo: observações claras, leitura inicial por IA e próximo passo prático. Papel quente, tinta botânica e tons de solo criam uma linguagem agronômica sem deixar todas as superfícies verdes. Newsreader dá voz editorial aos títulos; DM Sans mantém navegação e controles familiares e legíveis.",
+    "northStar": "Caderno de Campo Digital",
+    "overview": "Cada preocupação com a saúde vegetal aparece como um registro de campo: primeiro as observações, depois a leitura inicial por IA e, em seguida, um próximo passo prático. O caderno de campo digital usa papel quente, tinta botânica e acentos de solo para dar ao produto um caráter agronômico sem deixar todas as superfícies verdes. Newsreader dá voz editorial aos títulos; DM Sans mantém navegação e controles familiares e legíveis.",
     "keyCharacteristics": [
       "Composição de caderno de campo com espaçamento legível.",
       "Separação clara entre orientação preliminar por IA e avaliação profissional.",
       "Ação principal única em cada ponto de decisão.",
-      "Tipografia local e navegação mobile."
+      "Tipografia local e navegação mobile.",
+      "A Central de Notificações prioriza a fila da equipe interna com status em texto e contagem compacta."
     ],
     "rules": [
       {
@@ -194,13 +195,15 @@
       "Mantenha explícito o papel preliminar da IA junto à ação ou ao resultado.",
       "Use superfícies neutras quentes e reserve o verde para identidade, foco e ações principais.",
       "Mantenha rótulos visíveis, áreas de toque com pelo menos 44px e indicadores de foco claros.",
-      "Identifique imagens editoriais de plantas como ilustrativas."
+      "Identifique imagens editoriais de plantas como ilustrativas.",
+      "Prefira filas e grupos a cartões repetidos; mantenha status acessíveis e sem depender só da cor."
     ],
     "donts": [
       "Não apresente resultados da IA como diagnóstico agronômico definitivo.",
       "Não invente depoimentos, certificações, logotipos de clientes, métricas ou resultados de tratamento.",
       "Não use uma foto como único indicador de doença ou diagnóstico.",
-      "Não adicione movimento que distraia da leitura, do envio de arquivos ou do acompanhamento de um caso."
+      "Não adicione movimento que distraia da leitura, do envio de arquivos ou do acompanhamento de um caso.",
+      "Não acumule cartões, cores, alertas ou indicadores decorativos na Central."
     ]
   }
 }

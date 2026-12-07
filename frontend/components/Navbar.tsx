@@ -7,6 +7,7 @@ import type { Profile, UserRole } from "../lib/auth";
 import { AI_NEW_CASE_HREF } from "../lib/homepage-primary-action";
 import { getCurrentAuthSession, logout } from "../lib/supabaseAuth";
 import BrandMark from "./BrandMark";
+import NotificationBell from "./notifications/NotificationBell";
 
 type NavigationLink = {
   href: string;
@@ -29,6 +30,7 @@ const accountLinks: NavigationLink[] = [
   { href: "/meus-relatorios", label: "Meus relatórios", requiresAuth: true },
   { href: "/acompanhamento", label: "Acompanhamento", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/admin/agendamentos", label: "Agendamentos", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
+  { href: "/notificacoes", label: "Notificações", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/painel-doutora", label: "Painel da especialista", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/configuracoes", label: "Configurações", requiresAuth: true },
   { href: "/admin/oportunidades", label: "Oportunidades", requiresAuth: true, allowedRoles: ["admin"] },
@@ -144,7 +146,9 @@ export default function Navbar() {
 
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           {profile ? (
-            <details className="group relative">
+            <>
+              {["admin", "specialist"].includes(profile.role) ? <NotificationBell /> : null}
+              <details className="group relative">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-paper-200 bg-paper-50 px-3 text-sm font-semibold text-moss-900 hover:bg-paper-100 [&::-webkit-details-marker]:hidden">
                 <span className="max-w-36 truncate">Minha área</span>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180">
@@ -160,7 +164,8 @@ export default function Navbar() {
                   Sair da conta
                 </button>
               </div>
-            </details>
+              </details>
+            </>
           ) : (
             <>
               {!loadingSession ? <Link href="/login" className="ps-button ps-button-secondary">Entrar</Link> : null}
@@ -169,16 +174,19 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-paper-200 bg-paper-50 text-moss-900 hover:bg-paper-100 xl:hidden"
-          aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          <MenuGlyph open={mobileOpen} />
-        </button>
+        <div className="flex shrink-0 items-center gap-2 xl:hidden">
+          {profile && ["admin", "specialist"].includes(profile.role) ? <NotificationBell /> : null}
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-paper-200 bg-paper-50 text-moss-900 hover:bg-paper-100"
+            aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            <MenuGlyph open={mobileOpen} />
+          </button>
+        </div>
       </div>
 
       {mobileOpen ? (

@@ -50,6 +50,11 @@ export default function AdminQuotesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [targetRequestId, setTargetRequestId] = useState("");
+
+  useEffect(() => {
+    setTargetRequestId(new URLSearchParams(window.location.search).get("requestId") ?? "");
+  }, []);
 
   async function authHeaders() {
     const session = await getCurrentAuthSession();
@@ -60,7 +65,9 @@ export default function AdminQuotesPage() {
   async function load() {
     try {
       const headers = await authHeaders();
-      const response = await fetch("/api/admin/service-quotes", { headers, cache: "no-store" });
+      const params = new URLSearchParams();
+      if (targetRequestId) params.set("requestId", targetRequestId);
+      const response = await fetch(`/api/admin/service-quotes${params.size ? `?${params}` : ""}`, { headers, cache: "no-store" });
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Não foi possível carregar as solicitações.");
       setRequests(payload.requests ?? []);
@@ -74,7 +81,14 @@ export default function AdminQuotesPage() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [targetRequestId]);
+
+  useEffect(() => {
+    if (!targetRequestId || !requests.some((item) => item.id === targetRequestId)) return;
+    const target = document.getElementById(`request-${targetRequestId}`);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.focus({ preventScroll: true });
+  }, [requests, targetRequestId]);
 
   async function updateStatus(id: string, status: string) {
     setBusyId(id);
@@ -125,7 +139,7 @@ export default function AdminQuotesPage() {
         )}
 
         {requests.map((item) => (
-          <article key={item.id} className="rounded-3xl border border-leaf-100 bg-white p-5 shadow-soft sm:p-6">
+          <article id={`request-${item.id}`} key={item.id} tabIndex={-1} className={`scroll-mt-24 rounded-3xl border bg-white p-5 shadow-soft focus:outline-none focus:ring-2 focus:ring-leaf-600 sm:p-6 ${item.id === targetRequestId ? "border-leaf-600 ring-2 ring-leaf-200" : "border-leaf-100"}`}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <p className="text-base font-bold text-slate-950">{item.name}</p>
