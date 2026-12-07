@@ -2,7 +2,7 @@
 
 - **Data:** 07/12/2026
 - **Público inicial:** equipe interna (administradores e especialistas).
-Estado: implementação preparada; a migration ainda precisa ser aplicada e os provedores externos configurados.
+Estado: as migrations `20261207195019_notification_center` e `20261207195446_notification_trigger_function_permissions` foram aplicadas no Supabase de produção em 07/12/2026. As sete tabelas estão com RLS; as funções de trigger não são executáveis por `anon` ou `authenticated`. O código aguarda merge/deploy; email e WhatsApp seguem desativados e sem credenciais de provedor.
 
 ## Componentes
 
@@ -15,7 +15,7 @@ Estado: implementação preparada; a migration ainda precisa ser aplicada e os p
 
 ## Preparação e ativação
 
-1. Faça revisão da migration em um projeto Supabase de teste e aplique `supabase/migrations/20261207120000_notification_center.sql` pelo fluxo normal do projeto. Não aplique diretamente em produção como parte desta entrega.
+1. Para novos ambientes, aplique em ordem `supabase/migrations/20261207195019_notification_center.sql` e `supabase/migrations/20261207195446_notification_trigger_function_permissions.sql`; em produção, ambas foram aplicadas em 07/12/2026 antes do deploy do código.
 2. Confirme que o Root Directory do projeto Vercel é `frontend`, para que ele leia `frontend/vercel.json` e as rotas Next.js.
 3. Configure as variáveis descritas abaixo no ambiente de **preview**, inicialmente com `NOTIFICATIONS_ENABLED=false`, `NOTIFICATIONS_EMAIL_ENABLED=false` e `NOTIFICATIONS_WHATSAPP_ENABLED=false`.
 4. Na Meta, cadastre um número remetente habilitado para a Cloud API, configure o webhook em `/api/webhooks/whatsapp`, assine os eventos de status, e aprove um template de utilidade em português com três variáveis de corpo: título, resumo genérico e link autenticado. `WHATSAPP_PHONE_NUMBER_ID` é o ID do remetente da API; ele não substitui o número público de contato do PlantaSa.
