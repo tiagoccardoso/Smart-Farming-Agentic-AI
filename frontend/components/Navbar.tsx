@@ -30,7 +30,7 @@ const accountLinks: NavigationLink[] = [
   { href: "/meus-relatorios", label: "Meus relatórios", requiresAuth: true },
   { href: "/acompanhamento", label: "Acompanhamento", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/admin/agendamentos", label: "Agendamentos", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
-  { href: "/notificacoes", label: "Notificações", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
+  { href: "/notificacoes", label: "Notificações", requiresAuth: true, allowedRoles: ["admin", "specialist", "client"] },
   { href: "/painel-doutora", label: "Painel da especialista", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/configuracoes", label: "Configurações", requiresAuth: true },
   { href: "/admin/oportunidades", label: "Oportunidades", requiresAuth: true, allowedRoles: ["admin"] },
@@ -147,7 +147,7 @@ export default function Navbar() {
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           {profile ? (
             <>
-              {["admin", "specialist"].includes(profile.role) ? <NotificationBell /> : null}
+              {["admin", "specialist", "client"].includes(profile.role) ? <NotificationBell /> : null}
               <details className="group relative">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-paper-200 bg-paper-50 px-3 text-sm font-semibold text-moss-900 hover:bg-paper-100 [&::-webkit-details-marker]:hidden">
                 <span className="max-w-36 truncate">Minha área</span>
@@ -175,7 +175,7 @@ export default function Navbar() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2 xl:hidden">
-          {profile && ["admin", "specialist"].includes(profile.role) ? <NotificationBell /> : null}
+          {profile && ["admin", "specialist", "client"].includes(profile.role) ? <NotificationBell /> : null}
           <button
             type="button"
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-paper-200 bg-paper-50 text-moss-900 hover:bg-paper-100"

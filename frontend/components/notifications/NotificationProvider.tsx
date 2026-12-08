@@ -36,7 +36,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     const session = await getCurrentAuthSession().catch(() => null);
     const currentProfile = session?.profile ?? null;
     setProfile(currentProfile);
-    if (!currentProfile || !["admin", "specialist"].includes(currentProfile.role)) {
+    if (!currentProfile || !["admin", "specialist", "client"].includes(currentProfile.role)) {
       setSummary(null);
       setLoading(false);
       return;
