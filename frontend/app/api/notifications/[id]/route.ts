@@ -5,7 +5,7 @@ import { supabaseAdminRequest } from "../../../../lib/server/supabaseAdmin";
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const { user } = await requireRole(request, ["admin", "specialist"]);
+    const { user } = await requireRole(request, ["admin", "specialist", "client"]);
     if (!isUuid(params.id)) return NextResponse.json({ error: "Notificação inválida." }, { status: 400 });
     const payload = (await request.json().catch(() => null)) as { action?: string } | null;
     if (payload?.action !== "read" && payload?.action !== "archive") {

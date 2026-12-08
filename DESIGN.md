@@ -172,7 +172,7 @@ Controles usam cantos de 12px, cards agrupados usam 14px e superfícies de desta
 
 ## Central de Notificações
 
-A Central atende primeiro administradores e especialistas que precisam perceber o que exige resposta, abrir a solicitação correta e acompanhar seu andamento. Use uma fila legível com contagem compacta, tempo de espera, status e responsável; o histórico fica disponível sem competir com o trabalho pendente. O sino e o resumo são discretos e aparecem apenas para os papéis autorizados.
+A Central atende todos os papéis autenticados conforme sua função. Administradores e especialistas veem a fila interna com contagens, tempo de espera, status e responsável; cada cliente vê atualizações apenas de seus próprios casos e pareceres, com acesso à área correspondente. Resumos de equipe, dados de outros clientes e controles de atendimento não aparecem na visão do cliente.
 
 Prefira grupos e linhas de lista a cartões repetidos. Use cor semântica com rótulo textual para prioridade e status, e mantenha “não lida” separado do estado de atendimento. Filtros ficam em linha em telas amplas e se empilham em telas estreitas. Evite excesso de cartões, cores, alertas e indicadores decorativos.
 

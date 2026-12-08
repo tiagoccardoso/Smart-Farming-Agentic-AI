@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_ACCESS_COOKIE, getCurrentProfile, getCurrentUser, hasRole, isActiveProfile } from "./lib/auth";
 
-const protectedRoutes = ["/perfil", "/consultoria-ia", "/enviar-caso", "/revisao-humana", "/meus-relatorios", "/dashboard", "/minha-assinatura", "/pareceres"];
-const specialistRoutes = ["/painel-doutora", "/admin/agendamentos", "/admin/orcamentos", "/notificacoes"];
+const protectedRoutes = ["/perfil", "/consultoria-ia", "/enviar-caso", "/revisao-humana", "/meus-relatorios", "/dashboard", "/minha-assinatura", "/pareceres", "/notificacoes"];
+const specialistRoutes = ["/painel-doutora", "/admin/agendamentos", "/admin/orcamentos"];
 const adminRoutes = ["/painel-doutora/site-pages/planos", "/notificacoes/configuracoes", "/notificacoes/historico"];
 
 function matchesRoute(pathname: string, routes: string[]) {

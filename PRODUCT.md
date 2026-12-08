@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Produtores rurais e profissionais da agronomia que precisam compreender sintomas e problemas de saúde vegetal, incluindo pessoas com pouca familiaridade tecnológica. Na Central de Notificações, o público prioritário é a equipe interna — administradores e especialistas — que recebe solicitações, coordena respostas e acompanha o atendimento. O acesso de clientes à Central depende de escopo e permissões próprios.
+Produtores rurais e profissionais da agronomia que precisam compreender sintomas e problemas de saúde vegetal, incluindo pessoas com pouca familiaridade tecnológica. A Central de Notificações atende todos os papéis autenticados: administradores e especialistas acompanham a fila interna; clientes veem apenas atualizações dos próprios casos e pareceres.
 
 ## Product Purpose
 
-O PlantaSa oferece consultoria agronômica especializada para produtores e profissionais do campo, com acompanhamento de casos e avaliação inicial assistida por inteligência artificial. A IA orienta a triagem; a avaliação profissional e os pareceres técnicos permanecem com especialistas. O resultado esperado é ajudar a pessoa a compreender o caso e os próximos passos com apoio agronômico confiável. A Central de Notificações organiza o trabalho da equipe interna e torna solicitações que exigem ação fáceis de encontrar e acompanhar.
+O PlantaSa oferece consultoria agronômica especializada para produtores e profissionais do campo, com acompanhamento de casos e avaliação inicial assistida por inteligência artificial. A IA orienta a triagem; a avaliação profissional e os pareceres técnicos permanecem com especialistas. O resultado esperado é ajudar a pessoa a compreender o caso e os próximos passos com apoio agronômico confiável. A Central de Notificações organiza o trabalho da equipe e apresenta a cada cliente somente atualizações relacionadas a registros de sua titularidade.
 
 ## Positioning
 
@@ -42,7 +42,9 @@ Estes pontos orientaram o redesign, mas ainda não foram confirmados por entrevi
 
 ### Central de Notificações
 
-- Administradores e especialistas são o público prioritário; não ampliar notificações para clientes sem escopo e autorização próprios, mantendo toda consulta de cliente limitada aos próprios registros.
+- Todos os papéis autenticados podem usar a Central. Administradores e especialistas acessam a fila interna; clientes recebem somente notificações de seus próprios casos e pareceres.
+- Clientes não acessam solicitações públicas, filas da equipe, responsáveis, observações internas, dados de outros clientes nem detalhes de operação.
+- Notificações destinadas a clientes são internas ao produto e contêm links para a área de casos ou relatórios do próprio cliente.
 - O estado de leitura não altera o estado de atendimento da solicitação.
 - Solicitações registradas permanecem recuperáveis quando provedores externos falham; canais de e-mail e WhatsApp ficam inativos até configuração e validação próprias.
 - Minimizar dados pessoais e agronômicos, especialmente em conteúdo enviado por canais externos.
