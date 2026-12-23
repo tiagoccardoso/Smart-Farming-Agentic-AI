@@ -411,3 +411,76 @@ test("store Supabase: tabela ausente vira fallback controlado; conflito do índi
   assert.equal(await conflict.transition("job-1", ["processing"], { status: "saving" }), null);
   assert.ok(urls[1].includes("status=in.(processing)"), "a troca de status é condicional no banco");
 });
+
+function geminiFake(t: ReturnType<typeof setup>, outcome: () => Promise<string> = async () => MODEL_JSON) {
+  const calls: unknown[] = [];
+  const provider = {
+    name: "gemini",
+    generateStructuredOutput: async (messages: unknown) => {
+      calls.push(messages);
+      const content = await outcome();
+      return { provider: "gemini", model: "gemini-teste", content, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 }, responseTimeMs: 1 };
+    },
+  } as unknown as AIProvider;
+  t.deps.recovery = {
+    provider,
+    model: "gemini-teste",
+    maxOutputTokens: ANALYSIS_MAX_OUTPUT_TOKENS,
+    deadlineAt: t.clock.now() + 54_000,
+    prepare: () => prepareAgronomicAnalysis(t.data, { deadlineAt: Date.now() + 54_000, prepareImages: async () => loaded(1), deps: noResearch }),
+  };
+  return calls;
+}
+
+const creditFailure = { status: "failed" as const, reason: "credit_balance_exhausted" };
+
+test("OpenAI aceita e depois falha (sem créditos): o Gemini conclui e grava uma vez", async () => {
+  const t = setup({ images: 1 });
+  const calls = geminiFake(t);
+  await t.start();
+  t.background.responses.set("resp_1", creditFailure);
+  const views = await Promise.all([t.poll(), t.poll(), t.poll()]);
+  assert.ok(views.some((view) => view.state === "completed"));
+  assert.equal((await t.poll()).state, "completed");
+  assert.equal(calls.length, 1, "consultas simultâneas não duplicam a chamada paga");
+  assert.equal(t.persisted.length, 1);
+  assert.equal(t.store.jobs[0].provider, "gemini");
+  assert.equal(t.usage.filter((entry) => !(entry as { success: boolean }).success).length, 1);
+  assert.ok(t.usage.some((entry) => (entry as { provider?: string; success: boolean }).provider === "gemini" && (entry as { success: boolean }).success));
+});
+
+test("Gemini também falha: o job termina em erro e não é repetido", async () => {
+  const t = setup();
+  const calls = geminiFake(t, async () => {
+    throw new Error("quota");
+  });
+  await t.start();
+  t.background.responses.set("resp_1", creditFailure);
+  const view = await t.poll();
+  assert.equal(view.state === "failed" && view.code, "AI_UNAVAILABLE");
+  assert.equal((await t.poll()).state, "failed");
+  assert.equal(calls.length, 1);
+  assert.equal(t.persisted.length, 0);
+});
+
+test("falha ao gravar o resultado do Gemini vira SAVE_FAILED", async () => {
+  const t = setup({
+    persist: async () => {
+      throw new Error("db");
+    },
+  });
+  geminiFake(t);
+  await t.start();
+  t.background.responses.set("resp_1", creditFailure);
+  const view = await t.poll();
+  assert.equal(view.state === "failed" && view.code, "SAVE_FAILED");
+});
+
+test("saída incompleta da OpenAI não aciona o Gemini", async () => {
+  const t = setup();
+  const calls = geminiFake(t);
+  await t.start();
+  t.background.responses.set("resp_1", { status: "incomplete", reason: "max_output_tokens" });
+  assert.equal((await t.poll()).state, "failed");
+  assert.equal(calls.length, 0);
+});

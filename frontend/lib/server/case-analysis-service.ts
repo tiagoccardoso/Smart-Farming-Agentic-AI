@@ -16,6 +16,7 @@
 
 import {
   ANALYSIS_ERROR_MESSAGES,
+  ANALYSIS_MIN_PROVIDER_MS,
   ANALYSIS_SAVE_RESERVE_MS,
   AgronomicAnalysisError,
   JOB_MAX_PROCESSING_MS,
@@ -23,6 +24,7 @@ import {
   JOB_SAVING_STALE_MS,
   JOB_START_STALE_MS,
   classifyProviderFailure,
+  settleWithin,
   summarizeAnalysisImages,
   timeLeftMs,
   type AnalysisErrorCode,
@@ -51,7 +53,19 @@ export type AnalysisServiceDeps = {
   /** Grava a análise no caso (fila de perguntas, histórico, uso e chat). */
   persist: (analysis: AgronomicAnalysisOutput & { imageAnalysis: ImageAnalysisSummary }) => Promise<unknown>;
   /** Registro de uso/custo (ai_usage_logs); falhas são ignoradas. */
-  logUsage?: (input: { model: string; usage?: BackgroundResponseState["usage"]; responseTimeMs: number; success: boolean }) => Promise<unknown>;
+  logUsage?: (input: { model: string; usage?: BackgroundResponseState["usage"]; responseTimeMs: number; success: boolean; provider?: AIProvider["name"] }) => Promise<unknown>;
+  /**
+   * Provedor alternativo quando o principal aceita a análise e só depois a
+   * recusa (ex.: créditos esgotados). As mensagens não ficam no job, por isso
+   * são remontadas por `prepare`.
+   */
+  recovery?: {
+    provider: AIProvider;
+    model: string;
+    maxOutputTokens: number;
+    deadlineAt: number;
+    prepare: () => Promise<PreparedAgronomicAnalysis>;
+  } | null;
   log?: (event: string, data: Record<string, unknown>) => void;
   now?: () => number;
 };
@@ -212,11 +226,12 @@ async function finalize(
   job: AnalysisJob,
   content: unknown,
   deps: AnalysisServiceDeps,
-  usage: { model: string; usage?: BackgroundResponseState["usage"]; responseTimeMs: number },
+  usage: { model: string; usage?: BackgroundResponseState["usage"]; responseTimeMs: number; provider?: AIProvider["name"] },
+  alreadyClaimed?: AnalysisJob,
 ): Promise<AnalysisJobView> {
   const now = deps.now ?? Date.now;
   // Só um processo grava: troca atômica processing → saving.
-  const claimed = await deps.store.transition(job.id, ["processing"], { status: "saving" });
+  const claimed = alreadyClaimed ?? (await deps.store.transition(job.id, ["processing"], { status: "saving" }));
   if (!claimed) return viewOfJob(await deps.store.latestForCase(job.case_id));
 
   let analysis: AgronomicAnalysisOutput;
@@ -234,7 +249,10 @@ async function finalize(
   } catch (error) {
     const attempts = (claimed.save_attempts ?? 0) + 1;
     deps.log?.("stage_save_failed", { jobId: job.id, requestId: job.request_id, attempts, errorName: error instanceof Error ? error.name : typeof error });
-    if (attempts >= JOB_MAX_SAVE_ATTEMPTS) {
+    // Sem resposta guardada no provedor (fluxo alternativo) não há como retomar.
+    if (attempts >= JOB_MAX_SAVE_ATTEMPTS || !claimed.provider_response_id) {
+      // A chamada foi paga mesmo sem gravar: os tokens precisam ficar registrados.
+      await deps.logUsage?.({ ...usage, success: false });
       return viewOfJob(await fail(deps, claimed, ["saving"], "SAVE_FAILED", { attempts }));
     }
     // A resposta continua guardada no provedor: a próxima consulta tenta gravar de novo.
@@ -252,6 +270,73 @@ async function finalize(
     totalMs: age(job.started_at, now()),
   });
   return { state: "completed", job: completed ?? claimed, analysis };
+}
+
+/* --------------------------------------------------------------- recovery */
+
+async function recover(
+  job: AnalysisJob,
+  deps: AnalysisServiceDeps,
+  providerReason: string | null,
+  primaryUsage: { model: string; usage?: BackgroundResponseState["usage"]; responseTimeMs: number },
+): Promise<AnalysisJobView> {
+  const recovery = deps.recovery!;
+  const now = deps.now ?? Date.now;
+  // Reivindica ANTES da chamada paga: outra aba ou consulta vê "saving" e espera.
+  const claimed = await deps.store.transition(job.id, ["processing"], {
+    status: "saving",
+    provider: recovery.provider.name,
+    model: recovery.model,
+    provider_response_id: null,
+  });
+  if (!claimed) return viewOfJob(await deps.store.latestForCase(job.case_id));
+  // Só quem reivindicou registra a falha do principal: uma vez por análise.
+  // Telemetria com teto: não pode segurar o job em "saving" antes do fallback.
+  await settleWithin(Promise.resolve(deps.logUsage?.({ ...primaryUsage, success: false })), 3_000, () => undefined);
+  deps.log?.("stage_recovery_started", { jobId: job.id, requestId: job.request_id, provider: recovery.provider.name, providerReason });
+
+  const startedAt = now();
+  let result: Awaited<ReturnType<AIProvider["generateStructuredOutput"]>>;
+  let prepared: PreparedAgronomicAnalysis;
+  try {
+    prepared = await recovery.prepare();
+    const left = timeLeftMs(recovery.deadlineAt, now()) - ANALYSIS_SAVE_RESERVE_MS;
+    if (left < ANALYSIS_MIN_PROVIDER_MS) throw new AgronomicAnalysisError("AI_TIMEOUT");
+    // Teto absoluto: o timeout do provedor não cobre o corpo da resposta nem a
+    // repetição com modelo substituto.
+    const answer = await settleWithin(
+      recovery.provider.generateStructuredOutput<Partial<AgronomicAnalysisOutput>>(prepared.messages, {
+        model: recovery.model,
+        promptType: "agronomic_analysis",
+        maxOutputTokens: recovery.maxOutputTokens,
+        timeoutMs: left,
+      }),
+      left,
+      () => null,
+    );
+    if (!answer) throw new AgronomicAnalysisError("AI_TIMEOUT");
+    result = answer;
+  } catch (error) {
+    const category = classifyProviderFailure(error);
+    deps.log?.("stage_recovery_failed", { jobId: job.id, requestId: job.request_id, category });
+    await deps.logUsage?.({ provider: recovery.provider.name, model: recovery.model, responseTimeMs: now() - startedAt, success: false });
+    const code: AnalysisErrorCode = category === "AI_TIMEOUT" ? "AI_TIMEOUT" : "AI_UNAVAILABLE";
+    return viewOfJob(await fail(deps, claimed, ["saving"], code, { stage: "recovery", reason: providerReason }));
+  }
+
+  deps.log?.("stage_recovery_done", { jobId: job.id, requestId: job.request_id, provider: recovery.provider.name, ms: now() - startedAt });
+  const metadata = { model: result.model, context: prepared.context, image_summary: summarizeAnalysisImages(prepared.images) };
+  // A resposta já foi paga: falha ao anotar os metadados não pode descartá-la.
+  const updated = await deps.store.transition(claimed.id, ["saving"], metadata).catch(() => undefined);
+  if (updated === null) return viewOfJob(await deps.store.latestForCase(job.case_id));
+  const withContext: AnalysisJob = updated ?? { ...claimed, ...metadata };
+  return finalize(
+    withContext,
+    result.content,
+    deps,
+    { provider: recovery.provider.name, model: result.model, usage: result.usage, responseTimeMs: result.responseTimeMs },
+    withContext,
+  );
 }
 
 /* ------------------------------------------------------------------- poll */
@@ -302,7 +387,9 @@ export async function pollCaseAnalysis(input: { caseId: string; userId: string; 
   }
 
   // failed | cancelled | incomplete (ex.: saída truncada por max_output_tokens)
-  await deps.logUsage?.({ model: state.model || job.model || "", usage: state.usage, responseTimeMs, success: false });
+  const primaryUsage = { model: state.model || job.model || "", usage: state.usage, responseTimeMs };
+  if (state.status === "failed" && deps.recovery) return recover(job, deps, state.reason ?? null, primaryUsage);
+  await deps.logUsage?.({ ...primaryUsage, success: false });
   const code: AnalysisErrorCode = state.status === "incomplete" ? "AI_INVALID_RESPONSE" : "AI_UNAVAILABLE";
   return viewOfJob(await fail(deps, job, ["processing"], code, { providerStatus: state.status, reason: state.reason ?? null }));
 }
