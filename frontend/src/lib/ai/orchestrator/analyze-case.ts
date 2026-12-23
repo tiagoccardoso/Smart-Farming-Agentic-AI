@@ -1226,12 +1226,14 @@ export async function logBackgroundAnalysisUsage(input: {
   usage?: { inputTokens: number; outputTokens: number };
   responseTimeMs: number;
   success: boolean;
+  /** Preenchido quando a análise saiu do provedor alternativo. */
+  provider?: AIProvider["name"];
 }) {
   const inputTokens = input.usage?.inputTokens ?? 0;
   const outputTokens = input.usage?.outputTokens ?? 0;
   await writeUsageLog({
     userId: input.userId,
-    provider: "openai",
+    provider: input.provider ?? "openai",
     model: input.model,
     promptType: "agronomic_analysis",
     tokensInput: inputTokens,
@@ -1239,6 +1241,6 @@ export async function logBackgroundAnalysisUsage(input: {
     estimatedCost: estimateCost(input.model, inputTokens, outputTokens),
     responseTimeMs: input.responseTimeMs,
     success: input.success,
-    fallbackUsed: false,
+    fallbackUsed: Boolean(input.provider),
   }).catch(() => null);
 }

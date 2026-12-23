@@ -167,8 +167,32 @@ async function persistInitialAnalysis(input: {
   return { analysis, pendingQuestions, firstQuestion };
 }
 
-function buildServiceDeps(input: { caseData: AgronomicCase; userId: string; token: string }): AnalysisServiceDeps {
+function geminiChoice() {
+  return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY ? { provider: geminiProvider, model: getGeminiModel() } : null;
+}
+
+function prepareDurableAnalysis(caseData: AgronomicCase, userId: string, deadlineAt: number) {
+  return prepareAgronomicAnalysis(caseData, {
+    enableKnowledgeSearch: true,
+    deadlineAt,
+    // Fotos reais em resolução alta: lesões pequenas importam no diagnóstico.
+    imageDetail: "high",
+    prepareImages: () =>
+      loadAnalysisImages({ images: caseData.images ?? [], userId, caseId: caseData.id, allowedPrefix: storageImagePrefix() }),
+  });
+}
+
+function buildServiceDeps(input: { caseData: AgronomicCase; userId: string; token: string; deadlineAt: number }): AnalysisServiceDeps {
+  const gemini = geminiChoice();
   return {
+    recovery: gemini
+      ? {
+          ...gemini,
+          maxOutputTokens: ANALYSIS_MAX_OUTPUT_TOKENS,
+          deadlineAt: input.deadlineAt,
+          prepare: () => prepareDurableAnalysis(input.caseData, input.userId, input.deadlineAt),
+        }
+      : null,
     store: createSupabaseAnalysisJobStore(),
     background: process.env.OPENAI_API_KEY
       ? {
@@ -234,7 +258,7 @@ export async function GET(request: NextRequest) {
     if (!caseData || caseData.user_id !== user.id) {
       return NextResponse.json({ error: "Caso não encontrado ou sem permissão de acesso." }, { status: 404 });
     }
-    const view = await pollCaseAnalysis({ caseId, userId: user.id, deps: buildServiceDeps({ caseData, userId: user.id, token }) });
+    const view = await pollCaseAnalysis({ caseId, userId: user.id, deps: buildServiceDeps({ caseData, userId: user.id, token, deadlineAt: startedAt + ANALYSIS_BUDGET_MS }) });
     // Loga mudanças de estado e, durante o processamento, ~1 vez a cada 30 s.
     if (view.state !== "processing" || view.providerCheckFailed || (Date.now() - Date.parse(view.job.started_at)) % 30_000 < 5_000) {
       logAnalysis("poll", { requestId, caseId, state: view.state, jobId: view.state === "idle" ? null : view.job.id, jobRequestId: view.state === "idle" ? null : view.job.request_id, ms: Date.now() - startedAt });
@@ -328,8 +352,7 @@ export async function POST(request: NextRequest) {
     // provedor). Sem a migration dos jobs, segue o fluxo síncrono abaixo.
     if (!question) {
       try {
-        const deps = buildServiceDeps({ caseData, userId: user.id, token });
-        const gemini = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY ? { provider: geminiProvider, model: getGeminiModel() } : null;
+        const deps = buildServiceDeps({ caseData, userId: user.id, token, deadlineAt });
         const view = await startCaseAnalysis({
           caseId,
           userId: user.id,
@@ -337,16 +360,8 @@ export async function POST(request: NextRequest) {
           deadlineAt,
           maxOutputTokens: ANALYSIS_MAX_OUTPUT_TOKENS,
           selectModel: selectBackgroundAnalysisModel,
-          syncFallback: gemini,
-          prepare: () =>
-            prepareAgronomicAnalysis(caseData, {
-              enableKnowledgeSearch: true,
-              deadlineAt,
-              // Fotos reais em resolução alta: lesões pequenas importam no diagnóstico.
-              imageDetail: "high",
-              prepareImages: () =>
-                loadAnalysisImages({ images: caseData.images ?? [], userId: user.id, caseId, allowedPrefix: storageImagePrefix() }),
-            }),
+          syncFallback: geminiChoice(),
+          prepare: () => prepareDurableAnalysis(caseData, user.id, deadlineAt),
           deps,
         });
         logAnalysis("start", {
