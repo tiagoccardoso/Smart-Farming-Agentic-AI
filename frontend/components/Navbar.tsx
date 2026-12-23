@@ -20,6 +20,7 @@ const publicLinks: NavigationLink[] = [
   { href: "/#como-funciona", label: "Como funciona" },
   { href: "/especialista", label: "Consultoria especializada" },
   { href: "/planos", label: "Planos" },
+  { href: "/casos-de-sucesso", label: "Casos de sucesso" },
 ];
 
 const accountLinks: NavigationLink[] = [
@@ -34,6 +35,7 @@ const accountLinks: NavigationLink[] = [
   { href: "/painel-doutora", label: "Painel da especialista", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/configuracoes", label: "Configurações", requiresAuth: true },
   { href: "/admin/oportunidades", label: "Oportunidades", requiresAuth: true, allowedRoles: ["admin"] },
+  { href: "/admin/casos-de-sucesso", label: "Aprovar relatos", requiresAuth: true, allowedRoles: ["admin"] },
 ];
 
 function canShowLink(link: NavigationLink, profile: Profile | null) {
