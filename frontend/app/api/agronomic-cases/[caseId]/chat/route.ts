@@ -30,8 +30,10 @@ import { createSupabaseCaseChatStore } from "../../../../../lib/server/case-chat
 import { getSupabaseConfig } from "../../../../../lib/server/supabase-rest";
 import {
   PLAN_LIMIT_REACHED_MESSAGE,
+  PlanFeatureUnavailableError,
   PlanLimitExceededError,
   UserInactiveError,
+  assertPlanFeature,
   assertPlanLimit,
   recordUsageEvent,
 } from "../../../../../lib/billing/check-plan-limits";
@@ -229,6 +231,9 @@ function errorResponse(error: unknown) {
   if (error instanceof PlanLimitExceededError) {
     return NextResponse.json({ error: error.message || PLAN_LIMIT_REACHED_MESSAGE, code: "PLAN_LIMIT_REACHED", cta: error.result?.cta ?? null }, { status: 402 });
   }
+  if (error instanceof PlanFeatureUnavailableError) {
+    return NextResponse.json({ error: error.message, code: "PLAN_FEATURE_UNAVAILABLE", cta: error.cta }, { status: error.status });
+  }
   if (error instanceof UserInactiveError) {
     return NextResponse.json({ error: error.message, code: "USER_INACTIVE" }, { status: 403 });
   }
@@ -341,6 +346,9 @@ export async function POST(request: NextRequest, context: RouteContext) {
         throw new FriendlyRequestError("O áudio é longo demais. Grave uma mensagem de até 3 minutos.", 400, "FILE_TOO_LARGE");
       }
     }
+
+    // Foto no chat é o mesmo recurso de plano das demais telas.
+    if (images.length) await assertPlanFeature(user.id, "photo_upload");
 
     // 2) Limite do plano antes de gravar: se não houver saldo, nada é enviado e
     //    a mensagem continua no campo do usuário.
