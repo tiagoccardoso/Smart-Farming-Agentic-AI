@@ -13,3 +13,7 @@ test("rejects external and unknown destinations", () => {
   assert.equal(resolvePostAuthRedirect("/admin"), "/consultoria-ia");
   assert.equal(resolvePostAuthRedirect("//example.com"), "/consultoria-ia");
 });
+
+test("volta aos casos de sucesso depois do login", () => {
+  assert.equal(resolvePostAuthRedirect("/casos-de-sucesso"), "/casos-de-sucesso");
+});

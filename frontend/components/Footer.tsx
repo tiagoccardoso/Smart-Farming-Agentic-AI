@@ -11,6 +11,7 @@ const footerGroups = [
       { href: "/culturas", label: "Culturas" },
       { href: "/doencas", label: "Saúde vegetal" },
       { href: "/planos", label: "Planos" },
+      { href: "/casos-de-sucesso", label: "Casos de sucesso" },
       { href: "/agricultura-organica", label: "Agricultura orgânica" },
     ],
   },

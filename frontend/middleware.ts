@@ -3,7 +3,7 @@ import { AUTH_ACCESS_COOKIE, getCurrentProfile, getCurrentUser, hasRole, isActiv
 
 const protectedRoutes = ["/perfil", "/consultoria-ia", "/enviar-caso", "/revisao-humana", "/meus-relatorios", "/dashboard", "/minha-assinatura", "/pareceres", "/notificacoes"];
 const specialistRoutes = ["/painel-doutora", "/admin/agendamentos", "/admin/orcamentos"];
-const adminRoutes = ["/painel-doutora/site-pages/planos", "/notificacoes/configuracoes", "/notificacoes/historico"];
+const adminRoutes = ["/painel-doutora/site-pages/planos", "/notificacoes/configuracoes", "/notificacoes/historico", "/admin/casos-de-sucesso"];
 
 function matchesRoute(pathname: string, routes: string[]) {
   return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
@@ -62,5 +62,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/perfil/:path*", "/consultoria-ia/:path*", "/enviar-caso/:path*", "/revisao-humana/:path*", "/meus-relatorios/:path*", "/dashboard/:path*", "/minha-assinatura/:path*", "/pareceres/:path*", "/painel-doutora/:path*", "/admin/agendamentos/:path*", "/admin/orcamentos/:path*", "/notificacoes/:path*"]
+  matcher: ["/perfil/:path*", "/consultoria-ia/:path*", "/enviar-caso/:path*", "/revisao-humana/:path*", "/meus-relatorios/:path*", "/dashboard/:path*", "/minha-assinatura/:path*", "/pareceres/:path*", "/painel-doutora/:path*", "/admin/agendamentos/:path*", "/admin/orcamentos/:path*", "/admin/casos-de-sucesso/:path*", "/notificacoes/:path*"]
 };
