@@ -24,6 +24,8 @@ type Props = {
   items: ImageItem[];
   setItems: Dispatch<SetStateAction<ImageItem[]>>;
   disabled?: boolean;
+  /** Recodifica sempre, o que também descarta os metadados da foto. */
+  forceJpeg?: boolean;
 };
 
 let sequence = 0;
@@ -36,7 +38,7 @@ export function revokeImageItems(items: ImageItem[]) {
   items.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
 }
 
-export default function ImageAttachments({ items, setItems, disabled = false }: Props) {
+export default function ImageAttachments({ items, setItems, disabled = false, forceJpeg = false }: Props) {
   const [notice, setNotice] = useState("");
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -62,7 +64,7 @@ export default function ImageAttachments({ items, setItems, disabled = false }: 
 
     pending.forEach(async ({ id, source }) => {
       try {
-        const optimized = await optimizeImageFile(source);
+        const optimized = await optimizeImageFile(source, { forceJpeg });
         const previewUrl = URL.createObjectURL(optimized);
         setItems((current) => {
           if (!current.some((item) => item.id === id)) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import StoryMedia from "../../components/success-stories/StoryMedia";
 import StorySubmission from "../../components/success-stories/StorySubmission";
 import { STORY_DISCLAIMER, type PublicSuccessStory } from "../../lib/success-stories";
 import { listApprovedStories } from "../../lib/server/success-stories";
@@ -46,7 +47,8 @@ export default async function SuccessStoriesPage() {
                 <p className="mt-1 text-sm font-semibold text-leaf-700">
                   {[story.display_name, [story.city, story.state].filter(Boolean).join("/"), story.crop].filter(Boolean).join(" · ")}
                 </p>
-                <p className="mt-3 max-w-[70ch] whitespace-pre-wrap text-base leading-7 text-slate-700 [overflow-wrap:anywhere]">{story.body}</p>
+                {story.body ? <p className="mt-3 max-w-[70ch] whitespace-pre-wrap text-base leading-7 text-slate-700 [overflow-wrap:anywhere]">{story.body}</p> : null}
+                <StoryMedia title={story.title} photoUrls={story.photo_urls} audioUrl={story.audio_url} />
               </article>
             </li>
           ))}
