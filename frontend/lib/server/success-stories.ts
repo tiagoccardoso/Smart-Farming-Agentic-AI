@@ -86,12 +86,14 @@ export async function withdrawStory(actor: StoryActor, id: unknown, request: Sto
   if (!rows.length) throw new SuccessStoryError("Relato não encontrado.", 404);
 }
 
-function assertAdmin(actor: StoryActor) {
-  if (actor.role !== "admin") throw new SuccessStoryError("Acesso restrito ao administrador.", 403);
+function assertModerator(actor: StoryActor) {
+  if (actor.role !== "admin" && actor.role !== "specialist") {
+    throw new SuccessStoryError("Acesso restrito a administradores e especialistas.", 403);
+  }
 }
 
 export async function listStoriesForAdmin(actor: StoryActor, request: StoryRequest = admin) {
-  assertAdmin(actor);
+  assertModerator(actor);
   const list = (status: SuccessStoryStatus, order: string) =>
     request<AdminSuccessStory[]>(`${TABLE}?status=eq.${status}&select=${OWN_COLUMNS},user_id&order=${order}&limit=200`, { method: "GET" });
   // Uma consulta por situação: recusados não escondem a fila nem o que está no ar.
@@ -116,7 +118,7 @@ export async function moderateStory(
   input: { id?: unknown; action?: unknown; reason?: unknown },
   request: StoryRequest = admin,
 ) {
-  assertAdmin(actor);
+  assertModerator(actor);
   const { id, action } = input;
   if (typeof id !== "string" || requireUuid(id) !== id) throw new SuccessStoryError("Relato inválido.");
   if (typeof action !== "string" || !Object.prototype.hasOwnProperty.call(MODERATION, action)) {

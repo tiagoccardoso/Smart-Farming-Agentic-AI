@@ -123,7 +123,7 @@ export default function StorySubmission() {
       {access === "client" ? (
         <>
           <p className="mt-3 text-base leading-7 text-slate-600">
-            O relato passa pela aprovação do administrador antes de aparecer no site. Não inclua telefone, e-mail, documentos ou dados de outras pessoas.
+            O relato passa pela aprovação da nossa equipe antes de aparecer no site. Não inclua telefone, e-mail, documentos ou dados de outras pessoas.
           </p>
           <form onSubmit={submit} className="mt-6 grid gap-4">
             {text("display_name", "Nome que aparecerá no site")}
