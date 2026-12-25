@@ -335,7 +335,8 @@ const server = http.createServer(async (req, res) => {
     if (method === "POST") {
       const [bucket, ...pathParts] = rest.split("/");
       const path = pathParts.join("/");
-      if (!user.service && pathParts[0] !== user.id) return send(res, 403, { statusCode: "403", error: "Unauthorized", message: "new row violates row-level security policy" });
+      // Como a RLS: anexos de casos só o servidor grava; no resto, a pasta do usuário.
+      if (!user.service && (bucket === "agronomic-cases" || pathParts[0] !== user.id)) return send(res, 403, { statusCode: "403", error: "Unauthorized", message: "new row violates row-level security policy" });
       const type = (req.headers["content-type"] || "").split(";")[0];
       if (!ALLOWED_MIME.includes(type)) return send(res, 400, { statusCode: "415", error: "invalid_mime_type", message: `mime type ${type} is not supported` });
       const bytes = await readBody(req);
@@ -369,9 +370,10 @@ const server = http.createServer(async (req, res) => {
     const body = raw ? JSON.parse(raw) : null;
 
     if (method === "POST") {
-      const items = (Array.isArray(body) ? body : [body]).map((item) => ({ id: randomUUID(), created_at: now(), ...(name === "agronomic_cases" || name === "farms" ? { updated_at: now() } : {}), ...item }));
+      const items = (Array.isArray(body) ? body : [body]).map((item) => ({ id: randomUUID(), created_at: now(), ...(name === "agronomic_cases" || name === "farms" ? { updated_at: now() } : {}), ...(name === "agronomic_cases" ? { human_review_requested: false, human_review_status: "not_requested" } : {}), ...item }));
       if (!user.service) {
         for (const item of items) {
+          if (name === "case_images" || (name === "case_chat_messages" && (item.file_url || item.message_type === "image" || item.message_type === "audio"))) return send(res, 403, { code: "42501", message: "new row violates row-level security policy" });
           if ("user_id" in item && item.user_id !== user.id) return send(res, 403, { code: "42501", message: "new row violates row-level security policy" });
         }
       }

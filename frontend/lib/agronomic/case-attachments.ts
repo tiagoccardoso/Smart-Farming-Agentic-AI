@@ -113,7 +113,8 @@ export function extractCaseStoragePath(url: string | null | undefined, bucket = 
 
 /** O caminho pertence à pasta do usuário e do caso? (defesa contra IDs forjados) */
 export function storagePathBelongsToCase(path: string | null, userId: string, caseId: string) {
-  return Boolean(path && path.startsWith(`${userId}/${caseId}/`));
+  if (!path || !path.startsWith(`${userId}/${caseId}/`)) return false;
+  return !path.split("/").some((segment) => segment === "." || segment === "..");
 }
 
 export function formatFileSize(bytes: number) {

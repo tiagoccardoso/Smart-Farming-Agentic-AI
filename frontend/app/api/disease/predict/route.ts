@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { assertOwnedCasePath, getAttachmentServiceKey, supabaseAttachmentRequest } from "../../../../lib/server/case-attachment-writes";
 import {
   fetchAgronomicCase,
   generateAgronomicPreAnalysis,
@@ -117,15 +118,17 @@ function safeJsonParse(text: string) {
   }
 }
 
-async function uploadToStorage(file: File, path: string, token: string) {
+async function uploadToStorage(file: File, path: string, owner: { userId: string; caseId: string }) {
+  assertOwnedCasePath(path, owner.userId, owner.caseId);
+  const serviceKey = getAttachmentServiceKey();
   const config = getSupabaseConfig();
   const response = await fetch(
     `${config.supabaseUrl}/storage/v1/object/${STORAGE_BUCKET}/${path}`,
     {
       method: "POST",
       headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${token}`,
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
         "Content-Type": await getSafeUploadContentType(file),
         "x-upsert": "false",
       },
@@ -306,7 +309,7 @@ export async function POST(request: Request) {
     const uploadedImages = await Promise.all(
       files.map(async (file, index) => {
         const imagePath = `${user.id}/${createdCase.id}/disease-triage/${Date.now()}-${index}-${crypto.randomUUID()}-${sanitizeFileName(file.name)}`;
-        const imageUrl = await uploadToStorage(file, imagePath, token);
+        const imageUrl = await uploadToStorage(file, imagePath, { userId: user.id, caseId: createdCase.id });
         return {
           imageUrl,
           imageType:
@@ -318,22 +321,18 @@ export async function POST(request: Request) {
     );
     const imageUrl = uploadedImages[0]?.imageUrl;
 
-    await supabaseRequest(
-      "/rest/v1/case_images",
-      {
-        method: "POST",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify(
-          uploadedImages.map((image) => ({
-            case_id: createdCase.id,
-            user_id: user.id,
-            image_url: image.imageUrl,
-            image_type: image.imageType,
-          })),
-        ),
-      },
-      token,
-    );
+    await supabaseAttachmentRequest("/rest/v1/case_images", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(
+        uploadedImages.map((image) => ({
+          case_id: createdCase.id,
+          user_id: user.id,
+          image_url: image.imageUrl,
+          image_type: image.imageType,
+        })),
+      ),
+    });
 
     const caseData = await fetchAgronomicCase(createdCase.id, token);
     if (!caseData) {

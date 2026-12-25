@@ -17,6 +17,7 @@
  * compensação (remove o arquivo se o registro no banco falhar).
  */
 
+import { assertOwnedCasePath, getAttachmentServiceKey, supabaseAttachmentRequest } from "./case-attachment-writes";
 import {
   CASE_ATTACHMENT_LIMITS,
   CASE_STORAGE_BUCKET,
@@ -357,13 +358,15 @@ export async function updateCaseContent(options: {
   }
 }
 
-export async function uploadCaseObject(file: File, path: string, token: string) {
+export async function uploadCaseObject(file: File, path: string, owner: { userId: string; caseId: string }) {
+  assertOwnedCasePath(path, owner.userId, owner.caseId);
   const config = getSupabaseConfig();
+  const serviceKey = getAttachmentServiceKey();
   const response = await fetch(`${config.supabaseUrl}/storage/v1/object/${CASE_STORAGE_BUCKET}/${path}`, {
     method: "POST",
     headers: {
-      apikey: config.anonKey,
-      Authorization: `Bearer ${token}`,
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
       "Content-Type": await getSafeUploadContentType(file),
       "x-upsert": "false",
     },
@@ -445,7 +448,7 @@ export async function addCaseAttachment(options: {
 
   const clientUploadId = isValidClientUploadId(options.clientUploadId) ? options.clientUploadId : crypto.randomUUID();
   const path = buildCaseAttachmentPath({ userId: user.id, caseId, kind, clientUploadId, fileName: file.name });
-  const { url, alreadyExisted } = await uploadCaseObject(file, path, token);
+  const { url, alreadyExisted } = await uploadCaseObject(file, path, { userId: user.id, caseId });
 
   try {
     if (isPhoto) {
@@ -456,14 +459,13 @@ export async function addCaseAttachment(options: {
       );
       if (existing?.[0]) return { image: existing[0], soilAnalysisUrl: null, alreadyExisted: true, userId: user.id };
 
-      const inserted = await supabaseServiceRequest<CaseImageRow[]>(
+      const inserted = await supabaseAttachmentRequest<CaseImageRow[]>(
         "/rest/v1/case_images?select=id,case_id,image_url,image_type,created_at",
         {
           method: "POST",
           headers: { Prefer: "return=representation" },
           body: JSON.stringify({ case_id: caseId, user_id: user.id, image_url: url, image_type: (await getSafeUploadContentType(file, "image")) || "image" }),
         },
-        token,
       );
       const image = inserted?.[0];
       if (!image) throw new CaseEditError("A imagem foi enviada, mas não foi vinculada ao caso.", 502, "IMAGE_NOT_LINKED");
