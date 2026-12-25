@@ -1,6 +1,6 @@
 "use client";
 
-/** Fila de aprovação dos casos de sucesso (somente administrador). */
+/** Fila de aprovação dos casos de sucesso (administradores e especialistas). */
 
 import { useCallback, useEffect, useState } from "react";
 import { getCurrentAuthSession } from "../../../lib/supabaseAuth";

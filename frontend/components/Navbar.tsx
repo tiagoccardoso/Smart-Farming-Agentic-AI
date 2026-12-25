@@ -35,7 +35,7 @@ const accountLinks: NavigationLink[] = [
   { href: "/painel-doutora", label: "Painel da especialista", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
   { href: "/configuracoes", label: "Configurações", requiresAuth: true },
   { href: "/admin/oportunidades", label: "Oportunidades", requiresAuth: true, allowedRoles: ["admin"] },
-  { href: "/admin/casos-de-sucesso", label: "Aprovar relatos", requiresAuth: true, allowedRoles: ["admin"] },
+  { href: "/admin/casos-de-sucesso", label: "Aprovar relatos", requiresAuth: true, allowedRoles: ["admin", "specialist"] },
 ];
 
 function canShowLink(link: NavigationLink, profile: Profile | null) {
@@ -157,7 +157,7 @@ export default function Navbar() {
                   <path d="m5 7.5 5 5 5-5" />
                 </svg>
               </summary>
-              <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-paper-200 bg-paper-50 p-2 shadow-soft">
+              <div className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-64 overflow-y-auto overscroll-contain rounded-xl border border-paper-200 bg-paper-50 p-2 shadow-soft">
                 <p className="px-3 pb-2 pt-2 text-xs font-semibold text-slate-500">{profile.full_name || "Conta PlantaSa"}</p>
                 <nav aria-label="Minha área" className="grid gap-1">
                   {visibleAccountLinks.map((link) => <NavLink key={link.href} link={link} pathname={pathname} />)}
@@ -192,7 +192,7 @@ export default function Navbar() {
       </div>
 
       {mobileOpen ? (
-        <div id="mobile-navigation" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-paper-200 bg-paper-50 px-4 py-4 shadow-soft xl:hidden">
+        <div id="mobile-navigation" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-paper-200 bg-paper-50 px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] shadow-soft xl:hidden">
           <nav aria-label="Navegação principal" className="grid gap-1">
             {publicLinks.map((link) => <NavLink key={link.href} link={link} pathname={pathname} onClick={() => setMobileOpen(false)} />)}
             {!profile && !loadingSession ? <NavLink link={{ href: "/login", label: "Entrar" }} pathname={pathname} onClick={() => setMobileOpen(false)} /> : null}

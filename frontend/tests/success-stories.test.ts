@@ -65,8 +65,16 @@ test("a listagem pública pede só aprovados e nenhum dado do autor", async () =
   assert.doesNotMatch(t.calls[0].path, /user_id|reviewed_by|rejection_reason/);
 });
 
-test("cliente e especialista não veem a fila nem moderam", async () => {
-  for (const actor of [client, { id: "e", role: "specialist" }]) {
+test("especialista vê a fila e aprova", async () => {
+  const specialist = { id: "especialista-1", role: "specialist" };
+  await listStoriesForAdmin(specialist, fake().request);
+  const t = fake(() => [{ id: ID }]);
+  assert.equal(await moderateStory(specialist, { id: ID, action: "approve" }, t.request), "approved");
+  assert.equal(t.calls[0].body.reviewed_by, specialist.id);
+});
+
+test("cliente não vê a fila nem modera", async () => {
+  for (const actor of [client, { id: "v", role: "" }]) {
     const t = fake();
     await assert.rejects(listStoriesForAdmin(actor, t.request), status(403));
     await assert.rejects(moderateStory(actor, { id: ID, action: "approve" }, t.request), status(403));
