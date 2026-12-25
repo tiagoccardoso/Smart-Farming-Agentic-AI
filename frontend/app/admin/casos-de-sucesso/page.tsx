@@ -3,6 +3,7 @@
 /** Fila de aprovação dos casos de sucesso (administradores e especialistas). */
 
 import { useCallback, useEffect, useState } from "react";
+import StoryMedia from "../../../components/success-stories/StoryMedia";
 import { getCurrentAuthSession } from "../../../lib/supabaseAuth";
 import type { SuccessStoryStatus } from "../../../lib/success-stories";
 import type { AdminSuccessStory } from "../../../lib/server/success-stories";
@@ -55,7 +56,7 @@ export default function AdminSuccessStoriesPage() {
   }, [load]);
 
   async function moderate(id: string, action: Action) {
-    if (action !== "approve" && !window.confirm("Esta decisão não pode ser desfeita. Continuar?")) return;
+    if (action !== "approve" && !window.confirm("Esta decisão não pode ser desfeita, e as fotos e o áudio do relato serão apagados. Continuar?")) return;
     setNotice("");
     setBusyId(id);
     setError("");
@@ -76,7 +77,7 @@ export default function AdminSuccessStoriesPage() {
     <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-16">
       <h1 className="font-display text-3xl text-moss-900 sm:text-4xl">Aprovação de casos de sucesso</h1>
       <p className="mt-3 max-w-[68ch] text-base leading-7 text-slate-600">
-        Só os relatos aprovados aparecem no site. Antes de aprovar, confira se não há contato, documento ou dado de outra pessoa.
+        Só os relatos aprovados aparecem no site. Antes de aprovar, veja as fotos, ouça o áudio e confira se não há contato, documento, rosto ou dado de outra pessoa.
       </p>
 
       <div role="group" aria-label="Situação dos relatos" className="mt-6 flex flex-wrap gap-2">
@@ -115,7 +116,8 @@ export default function AdminSuccessStoriesPage() {
                 {story.author?.created_at ? `, criada em ${new Date(story.author.created_at).toLocaleDateString("pt-BR")}` : ""}
               </p>
               <p className="mt-1 text-xs text-slate-600">Enviado em {new Date(story.created_at).toLocaleString("pt-BR")}</p>
-              <p className="mt-3 whitespace-pre-wrap text-base leading-7 text-slate-700 [overflow-wrap:anywhere]">{story.body}</p>
+              {story.body ? <p className="mt-3 whitespace-pre-wrap text-base leading-7 text-slate-700 [overflow-wrap:anywhere]">{story.body}</p> : null}
+              <StoryMedia title={story.title} photoUrls={story.photo_urls} audioUrl={story.audio_url} />
 
               {story.status !== "rejected" ? (
                 <div className="mt-4 grid gap-3 sm:flex sm:items-end">

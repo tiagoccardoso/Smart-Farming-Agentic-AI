@@ -59,7 +59,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number):
  * Reduz dimensoes e peso da imagem e remove metadados (ex.: localizacao GPS do
  * EXIF), recodificando em JPEG. PNG/WEBP pequenos sao mantidos como estao.
  */
-export async function optimizeImageFile(file: File): Promise<File> {
+export async function optimizeImageFile(file: File, { forceJpeg = false } = {}): Promise<File> {
   const displayName = sanitizeDisplayFileName(file.name, "imagem");
 
   if (file.size > ATTACHMENT_LIMITS.maxImageSourceBytes) {
@@ -68,7 +68,7 @@ export async function optimizeImageFile(file: File): Promise<File> {
 
   const sniffed = await detectFileMime(file);
 
-  if ((sniffed === "image/png" || sniffed === "image/webp") && file.size <= ATTACHMENT_LIMITS.maxImageBytes) {
+  if (!forceJpeg && (sniffed === "image/png" || sniffed === "image/webp") && file.size <= ATTACHMENT_LIMITS.maxImageBytes) {
     return file;
   }
 
@@ -123,9 +123,11 @@ export function isAudioRecordingSupported() {
 }
 
 /** Formato de gravacao suportado pelo navegador (Chrome/Firefox: webm/ogg; Safari: mp4). */
-export function pickRecorderMimeType() {
+export function pickRecorderMimeType({ preferMp4 = false } = {}) {
   if (typeof window === "undefined" || typeof window.MediaRecorder === "undefined") return "";
   const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+  // AAC em MP4 também toca em iPhones antigos; usado quando o áudio é publicado.
+  if (preferMp4) candidates.unshift("audio/mp4;codecs=mp4a.40.2");
   return candidates.find((type) => MediaRecorder.isTypeSupported?.(type)) ?? "";
 }
 
@@ -163,7 +165,7 @@ export function readAudioDuration(file: Blob, timeoutMs = 4000): Promise<number 
   });
 }
 
-export async function validateAudioFile(file: File) {
+export async function validateAudioFile(file: File, maxSeconds: number = ATTACHMENT_LIMITS.maxAudioSeconds) {
   if (file.size > ATTACHMENT_LIMITS.maxAudioBytes) {
     throw new Error(`O áudio excede o limite de ${formatBytes(ATTACHMENT_LIMITS.maxAudioBytes)}. Grave uma mensagem mais curta.`);
   }
@@ -174,8 +176,8 @@ export async function validateAudioFile(file: File) {
   }
 
   const duration = await readAudioDuration(file);
-  if (duration !== null && duration > ATTACHMENT_LIMITS.maxAudioSeconds + 1) {
-    throw new Error(`O áudio deve ter no máximo ${Math.round(ATTACHMENT_LIMITS.maxAudioSeconds / 60)} minutos.`);
+  if (duration !== null && duration > maxSeconds + 1) {
+    throw new Error(`O áudio deve ter no máximo ${Math.round(maxSeconds / 60)} minutos.`);
   }
 
   return { mime, duration };

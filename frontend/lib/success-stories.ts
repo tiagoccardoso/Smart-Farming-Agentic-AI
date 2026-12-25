@@ -10,8 +10,12 @@ export type PublicSuccessStory = {
   state: string | null;
   crop: string;
   title: string;
-  body: string;
+  /** Nulo quando o relato é só em áudio. */
+  body: string | null;
   reviewed_at: string | null;
+  /** URLs assinadas e temporárias. */
+  photo_urls: string[];
+  audio_url: string | null;
 };
 
 export type OwnSuccessStory = PublicSuccessStory & {
@@ -26,8 +30,10 @@ export type SuccessStoryInput = {
   state: string | null;
   crop: string;
   title: string;
-  body: string;
+  body: string | null;
 };
+
+export const STORY_MAX_AUDIO_SECONDS = 120;
 
 export const STORY_LIMITS = {
   display_name: { min: 2, max: 80 },
@@ -45,9 +51,9 @@ export const STORY_STATUS_LABELS: Record<SuccessStoryStatus, string> = {
 };
 
 /** Mudou o texto de autorização? Atualize a versão. */
-export const STORY_CONSENT_VERSION = "2026-12-23";
+export const STORY_CONSENT_VERSION = "2026-12-25";
 export const STORY_CONSENT_TEXT =
-  "Autorizo o PlantaSa a publicar no site este relato com o nome, a cidade/UF e a cultura informados. Posso retirá-lo nesta página enquanto minha conta estiver ativa, ou pedir a retirada pelos canais de contato do site.";
+  "Autorizo o PlantaSa a publicar no site este relato, incluindo as fotos e o áudio com a minha voz que eu enviar, com o nome, a cidade/UF e a cultura informados. Posso retirá-lo nesta página enquanto minha conta estiver ativa, ou pedir a retirada pelos canais de contato do site.";
 
 export const STORY_DISCLAIMER =
   "Os relatos são experiências pessoais de clientes. Não garantem resultado e não substituem parecer técnico.";
@@ -62,7 +68,7 @@ export class SuccessStoryError extends Error {
 }
 
 /** Devolve só os campos permitidos; qualquer outro (status, user_id) é ignorado. */
-export function parseStoryInput(payload: unknown): SuccessStoryInput {
+export function parseStoryInput(payload: unknown, { hasAudio = false } = {}): SuccessStoryInput {
   const data = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>;
   const read = (key: keyof typeof STORY_LIMITS) => {
     const value = typeof data[key] === "string" ? (data[key] as string).replace(/\r\n/g, "\n").trim() : "";
@@ -95,6 +101,6 @@ export function parseStoryInput(payload: unknown): SuccessStoryInput {
     state: state || null,
     crop: read("crop"),
     title: read("title"),
-    body: read("body"),
+    body: hasAudio && (typeof data.body !== "string" || !data.body.trim()) ? null : read("body"),
   };
 }

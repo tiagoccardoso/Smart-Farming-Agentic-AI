@@ -137,30 +137,39 @@ export function buildAttachmentPath(source: string, requestId: string, attachmen
   return `${safeSource}/${month}/${requestId}/${attachment.kind}-${index + 1}-${crypto.randomUUID()}.${extension}`;
 }
 
-export async function deleteStoredAttachments(paths: string[]) {
-  if (paths.length === 0) return;
+/** Devolve false quando o armazenamento não confirma a remoção. */
+export async function deleteStoredAttachments(paths: string[], bucket: string = PUBLIC_REQUEST_ATTACHMENTS_BUCKET) {
+  if (paths.length === 0) return true;
 
   try {
-    await fetch(storageUrl(`object/${PUBLIC_REQUEST_ATTACHMENTS_BUCKET}`), {
+    const response = await fetch(storageUrl(`object/${bucket}`), {
       method: "DELETE",
       headers: adminHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ prefixes: paths }),
       cache: "no-store"
     });
+    if (response.ok) return true;
   } catch {
-    console.warn("[public-requests] nao foi possivel remover anexos orfaos.", { count: paths.length });
+    // Registrado abaixo.
   }
+  console.warn("[public-requests] nao foi possivel remover anexos orfaos.", { count: paths.length });
+  return false;
 }
 
 /** Envia os anexos ja validados. Em caso de falha parcial, remove o que foi enviado. */
-export async function uploadAttachments(source: string, requestId: string, attachments: ValidatedAttachment[]): Promise<StoredAttachment[]> {
+export async function uploadAttachments(
+  source: string,
+  requestId: string,
+  attachments: ValidatedAttachment[],
+  bucket: string = PUBLIC_REQUEST_ATTACHMENTS_BUCKET
+): Promise<StoredAttachment[]> {
   if (attachments.length === 0) return [];
 
   const planned = attachments.map((attachment, index) => ({ attachment, path: buildAttachmentPath(source, requestId, attachment, index) }));
 
   const results = await Promise.allSettled(
     planned.map(async ({ attachment, path }) => {
-      const response = await fetch(storageUrl(`object/${PUBLIC_REQUEST_ATTACHMENTS_BUCKET}/${path}`), {
+      const response = await fetch(storageUrl(`object/${bucket}/${path}`), {
         method: "POST",
         headers: adminHeaders({ "Content-Type": attachment.mimeType, "x-upsert": "false", "cache-control": "private, max-age=0" }),
         body: Buffer.from(attachment.bytes),
@@ -179,7 +188,7 @@ export async function uploadAttachments(source: string, requestId: string, attac
 
   if (failed) {
     const uploaded = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
-    await deleteStoredAttachments(uploaded);
+    await deleteStoredAttachments(uploaded, bucket);
     console.error("[public-requests] falha ao armazenar anexos.", {
       reasons: results.flatMap((result) => (result.status === "rejected" ? [String((result.reason as Error)?.message ?? "erro")] : []))
     });
@@ -199,12 +208,16 @@ export async function uploadAttachments(source: string, requestId: string, attac
 export type SignedAttachment = Omit<StoredAttachment, "path"> & { url: string | null };
 
 /** URLs assinadas de curta duracao (padrao: 10 minutos) para a area administrativa. */
-export async function signAttachments(attachments: StoredAttachment[], expiresIn = 600): Promise<SignedAttachment[]> {
+export async function signAttachments(
+  attachments: StoredAttachment[],
+  expiresIn = 600,
+  bucket: string = PUBLIC_REQUEST_ATTACHMENTS_BUCKET
+): Promise<SignedAttachment[]> {
   const valid = attachments.filter((item) => item && typeof item.path === "string" && item.path);
   if (valid.length === 0) return [];
 
   const { supabaseUrl } = getSupabaseAdminConfig();
-  const response = await fetch(storageUrl(`object/sign/${PUBLIC_REQUEST_ATTACHMENTS_BUCKET}`), {
+  const response = await fetch(storageUrl(`object/sign/${bucket}`), {
     method: "POST",
     headers: adminHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ expiresIn, paths: valid.map((item) => item.path) }),

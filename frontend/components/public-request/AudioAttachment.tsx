@@ -23,6 +23,8 @@ type Props = {
   onChange: (value: AudioValue | null) => void;
   onRecordingChange?: (recording: boolean) => void;
   disabled?: boolean;
+  maxSeconds?: number;
+  preferMp4?: boolean;
 };
 
 type Phase = "idle" | "requesting" | "recording" | "processing";
@@ -41,7 +43,7 @@ function microphoneErrorMessage(error: unknown) {
   return "Não foi possível iniciar a gravação neste navegador. Você pode enviar um arquivo de áudio.";
 }
 
-export default function AudioAttachment({ value, onChange, onRecordingChange, disabled = false }: Props) {
+export default function AudioAttachment({ value, onChange, onRecordingChange, disabled = false, maxSeconds = ATTACHMENT_LIMITS.maxAudioSeconds, preferMp4 = false }: Props) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
@@ -61,7 +63,8 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
   }, []);
 
   useEffect(() => {
-    onRecordingChange?.(phase === "recording" || phase === "requesting");
+    // Inclui "processing": enviar antes de o arquivo ser verificado deixaria o áudio de fora.
+    onRecordingChange?.(phase !== "idle");
   }, [phase, onRecordingChange]);
 
   useEffect(
@@ -100,7 +103,7 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       streamRef.current = stream;
-      const mimeType = pickRecorderMimeType();
+      const mimeType = pickRecorderMimeType({ preferMp4 });
       const recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
       chunksRef.current = [];
       discardRef.current = false;
@@ -137,7 +140,7 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
         }
 
         const file = new File([blob], `mensagem-de-voz.${audioExtensionFor(type)}`, { type, lastModified: Date.now() });
-        replaceValue({ file, url: URL.createObjectURL(file), durationSeconds: Math.min(elapsed, ATTACHMENT_LIMITS.maxAudioSeconds), origin: "recording" });
+        replaceValue({ file, url: URL.createObjectURL(file), durationSeconds: Math.min(elapsed, maxSeconds), origin: "recording" });
         setPhase("idle");
       };
 
@@ -160,7 +163,7 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
       timerRef.current = window.setInterval(() => {
         const elapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
         setSeconds(elapsed);
-        if (elapsed >= ATTACHMENT_LIMITS.maxAudioSeconds && recorder.state === "recording") {
+        if (elapsed >= maxSeconds && recorder.state === "recording") {
           recorder.stop();
         }
       }, 250);
@@ -196,7 +199,7 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
     setPhase("processing");
 
     try {
-      const { duration } = await validateAudioFile(file);
+      const { duration } = await validateAudioFile(file, maxSeconds);
       replaceValue({ file, url: URL.createObjectURL(file), durationSeconds: duration, origin: "upload" });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível usar este arquivo de áudio.");
@@ -211,7 +214,7 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
   }
 
   const busy = phase !== "idle";
-  const maxMinutes = Math.round(ATTACHMENT_LIMITS.maxAudioSeconds / 60);
+  const maxMinutes = Math.round(maxSeconds / 60);
 
   return (
     <div className="min-w-0">
@@ -226,7 +229,7 @@ export default function AudioAttachment({ value, onChange, onRecordingChange, di
         <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between" role="status">
           <span className="flex items-center gap-3 text-sm font-semibold text-red-800">
             <span className="h-3 w-3 shrink-0 animate-pulse rounded-full bg-red-600" aria-hidden="true" />
-            {phase === "requesting" ? "Aguardando permissão do microfone..." : `Gravando ${formatDuration(seconds)} / ${formatDuration(ATTACHMENT_LIMITS.maxAudioSeconds)}`}
+            {phase === "requesting" ? "Aguardando permissão do microfone..." : `Gravando ${formatDuration(seconds)} / ${formatDuration(maxSeconds)}`}
           </span>
           <span className="flex flex-col gap-2 sm:flex-row">
             <button type="button" onClick={stopRecording} disabled={phase !== "recording"} className="inline-flex min-h-11 items-center justify-center rounded-full bg-red-600 px-5 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60">
