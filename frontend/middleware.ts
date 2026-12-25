@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_ACCESS_COOKIE, getCurrentProfile, getCurrentUser, hasRole, isActiveProfile } from "./lib/auth";
 
-const protectedRoutes = ["/perfil", "/consultoria-ia", "/enviar-caso", "/revisao-humana", "/meus-relatorios", "/dashboard", "/minha-assinatura", "/pareceres", "/notificacoes"];
+const protectedRoutes = ["/perfil", "/consultoria-ia", "/enviar-caso", "/revisao-humana", "/meus-relatorios", "/dashboard", "/minha-assinatura", "/pareceres", "/notificacoes", "/doencas", "/disease"];
 const specialistRoutes = ["/painel-doutora", "/admin/agendamentos", "/admin/orcamentos", "/admin/casos-de-sucesso"];
 const adminRoutes = ["/painel-doutora/site-pages/planos", "/notificacoes/configuracoes", "/notificacoes/historico"];
 
@@ -62,5 +62,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/perfil/:path*", "/consultoria-ia/:path*", "/enviar-caso/:path*", "/revisao-humana/:path*", "/meus-relatorios/:path*", "/dashboard/:path*", "/minha-assinatura/:path*", "/pareceres/:path*", "/painel-doutora/:path*", "/admin/agendamentos/:path*", "/admin/orcamentos/:path*", "/admin/casos-de-sucesso/:path*", "/notificacoes/:path*"]
+  matcher: ["/perfil/:path*", "/consultoria-ia/:path*", "/enviar-caso/:path*", "/revisao-humana/:path*", "/meus-relatorios/:path*", "/dashboard/:path*", "/minha-assinatura/:path*", "/pareceres/:path*", "/painel-doutora/:path*", "/admin/agendamentos/:path*", "/admin/orcamentos/:path*", "/admin/casos-de-sucesso/:path*", "/notificacoes/:path*", "/doencas/:path*", "/disease/:path*"]
 };

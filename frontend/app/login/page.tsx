@@ -225,7 +225,7 @@ function LoginContent() {
           <p>
             Ainda não tem conta?{" "}
             <Link
-              href="/register"
+              href={`/register?next=${encodeURIComponent(postLoginRedirectPath)}`}
               className="font-bold text-moss-800 underline decoration-paper-400 underline-offset-4 hover:text-clay-800"
             >
               Criar conta
