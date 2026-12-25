@@ -8,6 +8,7 @@ import {
   type DiseaseTriageForm,
 } from "../../../../../lib/disease/triage";
 import { detectMimeFromBytes, formatBytes } from "../../../../../lib/public-requests/config";
+import { errorMessage, errorStatus, requireUser } from "../../../../../lib/server/request-auth";
 import {
   cleanupExpiredDiseaseDrafts,
   consumeDiseaseDraftRateLimit,
@@ -74,6 +75,13 @@ async function validateImages(files: File[]) {
 export async function POST(request: NextRequest) {
   let uploadedPaths: string[] = [];
   let createdDraftId: string | null = null;
+
+  // A triagem faz parte do plano gratuito, que exige conta.
+  try {
+    await requireUser(request);
+  } catch (error) {
+    return NextResponse.json({ error: errorMessage(error, "Faça login para continuar.") }, { status: errorStatus(error, 401) });
+  }
 
   try {
     await cleanupExpiredDiseaseDrafts();
