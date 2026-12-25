@@ -11,6 +11,7 @@
 import { buildClientHumanReview, type StoredHumanReview } from "../agronomic/client-review";
 import type { ChatContextCase, ChatContextPendingQuestion, ChatContextUpdate } from "../agronomic/case-chat-context";
 import type { CaseChatStore, NewChatMessage, StoredChatMessage } from "./case-chat-service";
+import { supabaseAttachmentRequest } from "./case-attachment-writes";
 import { SupabaseRestError, supabaseRequest } from "./supabase-rest";
 
 const BASE_COLUMNS = "id,case_id,user_id,role,message,message_type,file_url,created_at";
@@ -116,12 +117,14 @@ export function createSupabaseCaseChatStore(input: {
         ...(message.clientMessageId ? { client_message_id: message.clientMessageId } : {}),
         ...(message.replyToMessageId ? { reply_to_message_id: message.replyToMessageId } : {}),
       };
-      const insert = (body: Record<string, unknown>, columns: string) =>
-        supabaseRequest<StoredChatMessage[]>(
-          `/rest/v1/case_chat_messages?select=${columns}`,
-          { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(body) },
-          token,
-        );
+      // Mensagem com arquivo só o servidor grava; o caso já foi conferido pela rota.
+      const insert = (body: Record<string, unknown>, columns: string) => {
+        const url = `/rest/v1/case_chat_messages?select=${columns}`;
+        const init = { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(body) };
+        return body.file_url || body.message_type === "image" || body.message_type === "audio"
+          ? supabaseAttachmentRequest<StoredChatMessage[]>(url, init)
+          : supabaseRequest<StoredChatMessage[]>(url, init, token);
+      };
       const wantsExtended = extendedColumns !== false && (message.clientMessageId || message.replyToMessageId);
       try {
         const rows = wantsExtended ? await insert(extended, EXTENDED_COLUMNS) : await insert(base, BASE_COLUMNS);

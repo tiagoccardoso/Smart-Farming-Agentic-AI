@@ -39,6 +39,7 @@ import {
 } from "../../../../../lib/billing/check-plan-limits";
 import { isAllowedUploadFile } from "../../../../../lib/mobile-image-upload";
 import { CaseEditError, deleteCaseObjects, uploadCaseObject } from "../../../../../lib/server/agronomic-case-edit";
+import { supabaseAttachmentRequest } from "../../../../../lib/server/case-attachment-writes";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -152,15 +153,11 @@ async function attachImageToCase(caseId: string, userId: string, imageUrl: strin
     token,
   ).catch(() => []);
   if (existing.length) return;
-  await supabaseRequest(
-    "/rest/v1/case_images",
-    {
-      method: "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ case_id: caseId, user_id: userId, image_url: imageUrl, image_type: imageType }),
-    },
-    token,
-  );
+  await supabaseAttachmentRequest("/rest/v1/case_images", {
+    method: "POST",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ case_id: caseId, user_id: userId, image_url: imageUrl, image_type: imageType }),
+  });
 }
 
 function createStore(token: string) {
@@ -359,7 +356,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const imageUrls: string[] = [];
     for (const [index, image] of images.entries()) {
       const path = buildCaseAttachmentPath({ userId: user.id, caseId, kind: "chat_image", clientUploadId: `${messageKey}-${index}`, fileName: image.name });
-      const { url, alreadyExisted } = await uploadCaseObject(image, path, token);
+      const { url, alreadyExisted } = await uploadCaseObject(image, path, { userId: user.id, caseId });
       if (!alreadyExisted) uploadedPaths.push(path);
       imageUrls.push(url);
     }
@@ -370,7 +367,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         audio = new File([await audio.arrayBuffer()], audio.name || "mensagem-de-voz.webm", { type: contentType });
       }
       const path = buildCaseAttachmentPath({ userId: user.id, caseId, kind: "chat_audio", clientUploadId: messageKey, fileName: audio.name || "mensagem-de-voz.webm" });
-      const { url, alreadyExisted } = await uploadCaseObject(audio, path, token);
+      const { url, alreadyExisted } = await uploadCaseObject(audio, path, { userId: user.id, caseId });
       if (!alreadyExisted) uploadedPaths.push(path);
       audioUrl = url;
     }

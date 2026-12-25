@@ -186,6 +186,7 @@ test("anexo repetido (mesmo clientUploadId) não duplica arquivo nem registro", 
     assert.equal(result.image?.id, "img-1");
     assert.equal(mock.calls.some((call) => call.url.includes("/rest/v1/case_images") && call.method === "POST"), false);
     const upload = mock.calls.find((call) => call.url.includes("/storage/v1/object/agronomic-cases/"))!;
+    assert.equal(upload.headers.authorization, "Bearer service-key", "envio feito pelo servidor");
     assert.match(upload.url, new RegExp(`${USER}/${CASE}/photos/foto-abc12345-foto-lavoura.jpg$`));
   } finally {
     mock.restore();

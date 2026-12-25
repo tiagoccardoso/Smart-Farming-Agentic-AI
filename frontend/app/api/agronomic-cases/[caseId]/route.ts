@@ -18,6 +18,7 @@ import {
   buildClientHumanReview,
   pickClientReviewRow,
 } from "../../../../lib/agronomic/client-review";
+import { storagePathBelongsToCase } from "../../../../lib/agronomic/case-attachments";
 import { computeCaseFreshness, splitActivityLogs } from "../../../../lib/agronomic/case-freshness";
 import {
   CaseEditError,
@@ -379,7 +380,9 @@ export async function DELETE(
       ...reports.map((report) => report.report_url),
     ]
       .map(extractStoragePath)
-      .filter((path): path is string => Boolean(path));
+      // Algumas dessas URLs são editáveis pelo usuário: a exclusão usa service
+      // role, então só apaga o que está na pasta deste usuário e deste caso.
+      .filter((path): path is string => storagePathBelongsToCase(path, user.id, params.caseId));
 
     await deleteStorageObjects(storagePaths);
     await supabaseAdminRequest(

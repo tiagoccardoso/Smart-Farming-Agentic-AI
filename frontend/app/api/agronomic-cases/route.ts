@@ -24,6 +24,8 @@ import {
   toPublicHumanOpinionStatus,
 } from "../../../lib/billing/human-opinions";
 import { supabaseAdminRequest } from "../../../lib/server/supabaseAdmin";
+import { SupabaseRestError } from "../../../lib/server/supabase-rest";
+import { assertOwnedCasePath, getAttachmentServiceKey, supabaseAttachmentRequest } from "../../../lib/server/case-attachment-writes";
 
 const STORAGE_BUCKET = "agronomic-cases";
 // Mesmo limite do navegador (CASE_ATTACHMENT_LIMITS): a Vercel recusa corpos
@@ -293,16 +295,18 @@ async function supabaseRequest<T>(
 async function uploadToStorage(
   file: File,
   path: string,
-  token: string,
+  owner: { userId: string; caseId: string },
   config: SupabaseConfig,
 ) {
+  assertOwnedCasePath(path, owner.userId, owner.caseId);
+  const serviceKey = getAttachmentServiceKey();
   const response = await fetch(
     `${config.supabaseUrl}/storage/v1/object/${STORAGE_BUCKET}/${path}`,
     {
       method: "POST",
       headers: {
-        apikey: config.anonKey,
-        Authorization: `Bearer ${token}`,
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
         "Content-Type": await getSafeUploadContentType(file),
         "x-upsert": "false",
       },
@@ -400,6 +404,15 @@ function toErrorResponse(error: unknown): {
   body: ErrorResponseBody;
   status: number;
 } {
+  // Gravações de anexos usam o cliente compartilhado, com outra classe de erro.
+  if (error instanceof SupabaseRestError) {
+    error = new SupabaseRequestError(
+      error.status,
+      { code: error.code ?? undefined, details: error.details ?? undefined, message: error.message },
+      error.message,
+    );
+  }
+
   if (error instanceof FriendlyRequestError) {
     return {
       status: error.status,
@@ -1115,7 +1128,7 @@ export async function POST(request: NextRequest) {
         photo.name,
         index,
       );
-      const imageUrl = await uploadToStorage(photo, path, token, config);
+      const imageUrl = await uploadToStorage(photo, path, { userId: user.id, caseId: createdCase.id }, config);
       uploadedImages.push({
         case_id: createdCase.id,
         user_id: user.id,
@@ -1125,16 +1138,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (uploadedImages.length > 0) {
-      await supabaseRequest(
-        "/rest/v1/case_images",
-        {
-          method: "POST",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify(uploadedImages),
-        },
-        token,
-        config,
-      );
+      await supabaseAttachmentRequest("/rest/v1/case_images", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(uploadedImages),
+      });
     }
 
     if (isFile(soilAnalysis)) {
@@ -1147,7 +1155,7 @@ export async function POST(request: NextRequest) {
       const soilAnalysisUrl = await uploadToStorage(
         soilAnalysis,
         path,
-        token,
+        { userId: user.id, caseId: createdCase.id },
         config,
       );
 
